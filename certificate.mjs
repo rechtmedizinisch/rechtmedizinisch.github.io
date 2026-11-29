@@ -102,13 +102,13 @@ function drawParcoursAddendum(page,image,{regular,bold,navy,teal,muted},{stats,d
       line(value,y,13,bold,navy,754-bold.widthOfTextAtSize(value,13));
     });
     if(stats.migrated>0) line(`Aus früherer Fassung übernommen: ${count(stats.migrated)} Aufgaben ohne erfasste Versuche.`,145,11,regular,muted);
-    line(stats.snapshot?'Die Werte wurden beim Abschluss auf diesem Gerät festgehalten.':
-      'Die Werte stammen aus dem beim Export vorliegenden lokalen Bearbeitungsstand.',122,11,regular,muted);
-    line('Die Statistik ist lokal erfasst und wird nicht unabhängig geprüft.',104,11,regular,muted);
+    line(stats.snapshot?'Die Ergebnisse des Durchlaufs wurden beim Abschluss festgehalten.':
+      'Die Ergebnisse stammen aus dem vorliegenden Bearbeitungsstand.',122,11,regular,muted);
+    line('Die Anwendung erfasst die Statistik eigenständig. Eine unabhängige Prüfung fehlt.',104,11,regular,muted);
     if(pageCount>2)line('Frühere Bearbeitungsstände und Rücksetzungen finden Sie im Verlauf ab Seite 3.',82,11,regular,muted);
   }else{
     line('Für diesen Abschluss ist hier keine Bearbeitungsstatistik verfügbar.',394,15,bold);
-    line('Das kann bei älteren Abschlüssen oder beim Download auf einem anderen Gerät vorkommen.',363,12,regular,muted);
+    line('Das kann bei älteren Abschlüssen oder einem noch ausstehenden Geräteabgleich vorkommen.',363,12,regular,muted);
   }
   line(`2 / ${pageCount}`,53,10,bold,muted,738);
 }

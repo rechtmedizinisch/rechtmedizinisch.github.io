@@ -296,7 +296,7 @@ a,button,summary{overflow-wrap:anywhere}
     else if (window.parent !== window) window.parent.postMessage({channel:'rm-mtr',action,value}, '*');
   }
   function persist() {
-    transmit('save',JSON.stringify(state));
+    transmit('save',JSON.stringify({...state,at:-1}));
   }
   try {
     const saved=JSON.parse(document.getElementById('resume').textContent);
@@ -594,7 +594,7 @@ a,button,summary{overflow-wrap:anywhere}
   function start() {
     return '<div class="welcome"><div class="tag">8 Etappen · etwa 90 Minuten</div>'+title('Parcours für Recht und Ethik')+
       '<p class="intro">Üben Sie Grundlagen für alle Gesundheitsberufe, etwa Einwilligung, Datenschutz und Verantwortung im Team. Einige Aufgaben vertiefen Besonderheiten des MTR-Berufs in der Radiologie. Wählen Sie eine Etappe, um zu beginnen oder weiterzumachen.</p>'+
-      '<p class="small-hint">Der aktuelle Durchlauf wird auf diesem Gerät gespeichert. Nach erfolgreichem Abschluss steht das Zertifikat in Ihrem Konto bereit.</p>'+
+      '<p class="small-hint">Der Geräte- und der Kontostand werden beim Öffnen abgeglichen. Nach allen Aufgaben können Sie Ihr Zertifikat mit Bearbeitungsstatistik herunterladen.</p>'+
       '<h2 class="choose-chapter">Etappe wählen</h2>'+routeRows(true)+certificateSummary('h2')+
       '</div>';
   }

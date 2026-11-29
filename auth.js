@@ -36,6 +36,7 @@ async function progressRequest(owner,run){
 export async function readProgress(owner){return await progressRequest(owner,signal=>client.from('web_learning_progress').select('revision,payload').eq('user_id',owner).abortSignal(signal).maybeSingle())??{revision:0,payload:{courses:{},certificateName:''}};}
 export async function writeProgress(owner,revision,payload){return progressRequest(owner,signal=>client.rpc('save_web_learning_progress',{owner_id:owner,expected_revision:revision,next_payload:payload}).abortSignal(signal));}
 export async function parcoursCertificate(owner,claim){return progressRequest(owner,signal=>client.rpc('rm_parcours_certificate',{claim}).abortSignal(signal));}
+export async function syncParcours(owner,revision,candidate,preserve){return progressRequest(owner,signal=>client.rpc('rm_sync_parcours_progress',{known_revision:revision,candidate_state:candidate,preserve_state:preserve}).abortSignal(signal));}
 export async function getGraphic(path,download=null){const {data,error}=await client.storage.from('web-learning-assets').createSignedUrl(path,120,download?{download}:undefined);if(error)throw error;return data.signedUrl;}
 export async function redeem(code){const {data,error}=await requestDeadline(signal=>client.rpc('redeem_web_code',{code}).abortSignal(signal));if(error)throw error;return data;}
 export function deleteAccount(confirmation,appleRequest){
@@ -55,7 +56,8 @@ export function deleteAccount(confirmation,appleRequest){
    const {data,error}=await client.rpc('delete_own_web_account',{confirmation});
    if(error)throw error;if(!data)throw Error('account_deletion_failed');
   }
-  try{localStorage.removeItem('rm-web-practice-v1:'+owner.id);localStorage.removeItem('rm-web-learning-v1:'+owner.id);}catch{}
+  try{localStorage.removeItem('rm-web-practice-v1:'+owner.id);localStorage.removeItem('rm-web-learning-v1:'+owner.id);
+    for(const suffix of ['', '.sync', '.parallel'])localStorage.removeItem('rm.mtr-parcours.v1.'+owner.id+suffix);}catch{}
   await client.auth.signOut({scope:'local'});
  })();
 }

@@ -1,4 +1,5 @@
 import {hasAccess} from './policy.mjs?v=20261111-guided-learning';
+import {parcoursReplica} from './parcours-sync.mjs?v=20261129-parcours-sync';
 
 const scope = 'all';
 const contentId = 'practice:mtr-rechercheparcours-v1';
@@ -76,6 +77,14 @@ function readLocal(owner) {
 export function localParcoursProgress(owner) {
   return parcoursProgress(owner ? readLocal(owner) : null);
 }
+function accountReplica(auth, user) {
+  return parcoursReplica(localStorage, storageKey(user.id),
+    (revision,state,preserve) => auth.syncParcours(user.id,revision,state,preserve), activeSession(auth));
+}
+export async function refreshParcoursProgress(auth, user) {
+  const conflict = await accountReplica(auth,user)();
+  return {...localParcoursProgress(user.id), conflict};
+}
 async function accountProgress(auth, user) {
   const saved = readLocal(user.id);
   const result = await auth.parcoursCertificate(user.id, parcoursCompletionClaim(saved));
@@ -85,7 +94,7 @@ async function accountProgress(auth, user) {
 async function downloadAccountCertificate(user, progress, isCurrent) {
   const name = parcoursAccountName(user);
   if (!name) throw Error('In Ihrem Konto ist kein Name und keine E-Mail-Adresse hinterlegt.');
-  const {downloadParcoursCertificate} = await import('./certificate.mjs?v=20261128-parcours-statistics');
+  const {downloadParcoursCertificate} = await import('./certificate.mjs?v=20261129-parcours-sync');
   return downloadParcoursCertificate(name, progress, isCurrent);
 }
 function activeSession(auth) {
@@ -120,7 +129,8 @@ export function parcoursProgressCard(user, auth, grants) {
   meter.max = progress.total;
   meter.value = progress.completed;
   meter.setAttribute('aria-label', 'Parcoursfortschritt');
-  entry.append(node('p', `${progress.completed} von ${progress.total} Aufgaben abgeschlossen`), meter);
+  const progressLabel = node('p', `${progress.completed} von ${progress.total} Aufgaben abgeschlossen`);
+  entry.append(progressLabel, meter);
   const download = node('button', 'Parcours-Zertifikat als PDF herunterladen');
   download.type = 'button';
   download.hidden = true;
@@ -130,10 +140,15 @@ export function parcoursProgressCard(user, auth, grants) {
   const sameSession = activeSession(auth);
   const isCurrent = () => sameSession() && card.isConnected && hasAccess(scope, grants);
   const check = async () => {
+    const replica = await refreshParcoursProgress(auth,user).catch(() => null);
+    if (!isCurrent()) return null;
     const current = await accountProgress(auth, user);
     if (!isCurrent()) return null;
+    progressLabel.textContent = `${current.completed} von ${current.total} Aufgaben abgeschlossen`;
+    meter.value = current.completed;
     download.hidden = !current.certificateDate;
-    status.textContent = current.certificateDate ? 'Im Konto verfügbar' : condition;
+    status.textContent = replica?.conflict ? 'Zwei Bearbeitungsstände verfügbar. Bitte wählen Sie im Parcours einen Stand aus.' :
+      current.certificateDate ? 'Im Konto verfügbar' : condition;
     return current;
   };
   check().catch(() => {
@@ -179,22 +194,70 @@ export async function renderMTR(main, auth, grants, user, isCurrent) {
   }
   const message = node('p', 'Parcours wird geladen …', 'status');
   const sameSession = activeSession(auth);
+  const synchronize = accountReplica(auth,user);
   message.role = 'status';
   message.hidden = true;
   main.append(message);
   const loading = setTimeout(() => { if (isCurrent()) message.hidden = false; }, 250);
   try {
-    const [payload, template, registered] = await Promise.all([
+    const [payload, template, syncResult] = await Promise.all([
       auth.getCourse(contentId),
-      fetch('./mtr-engine.html?v=20261128-parcours-statistics').then(response => {
+      fetch('./mtr-engine.html?v=20261129-parcours-sync').then(response => {
         if (!response.ok) throw Error();
         return response.text();
       }),
-      accountProgress(auth, user).catch(() => null),
+      synchronize().then(conflict => ({conflict})).catch(() => ({offline:true})),
     ]);
-    const material = await checkedMaterial(payload);
     if (!sameSession() || !isCurrent()) return;
     const key = storageKey(owner);
+    const parallelKey = key+'.parallel';
+    let conflict = syncResult.conflict;
+    if (!conflict && !syncResult.offline) {
+      try {
+        const local = localStorage.getItem(parallelKey);
+        const expectedLocal = readLocal(owner);
+        const remote = JSON.parse(localStorage.getItem(key+'.sync'));
+        if (local && expectedLocal && local !== expectedLocal && remote?.state === expectedLocal) {
+          conflict={local,remote,expectedLocal};
+        } else if (local && local === expectedLocal) {
+          localStorage.removeItem(parallelKey);
+        }
+      } catch {}
+    }
+    if (conflict) {
+      message.remove();
+      const panel=node('section',null,'card');
+      const explain=node('p','Auf diesem Gerät und im Konto gibt es unterschiedliche Durchläufe. Wählen Sie den Stand, mit dem Sie weiterarbeiten möchten. Der andere Stand wird im Konto archiviert.','notice');
+      panel.append(node('h2','Zwei Parcours-Stände'),explain);
+      for (const [device,label,state] of [
+        [false,'Kontostand verwenden',conflict.remote.state],
+        [true,'Stand dieses Geräts verwenden',conflict.local]
+      ]) {
+        const option=node('button',label+' · '+parcoursProgress(state).completed+' von '+taskIds.size,'button secondary');
+        option.type='button';
+        option.disabled=!state;
+        option.onclick=async () => {
+          panel.querySelectorAll('button').forEach(button => {button.disabled=true;});
+          try {
+            const remaining=await synchronize({resolution:{...conflict,device}});
+            if (!remaining && conflict.expectedLocal && localStorage.getItem(parallelKey)===conflict.local) {
+              localStorage.removeItem(parallelKey);
+            }
+            if (sameSession() && isCurrent()) {main.replaceChildren();await renderMTR(main,auth,grants,user,isCurrent);}
+          } catch {
+            if (!sameSession() || !isCurrent()) return;
+            explain.textContent='Der Abgleich ist gerade nicht verfügbar. Beide Stände sind noch vorhanden. Versuchen Sie es erneut.';
+            panel.querySelectorAll('button').forEach(button => {button.disabled=false;});
+          }
+        };
+        panel.append(option);
+      }
+      main.append(panel);
+      return;
+    }
+    const material = await checkedMaterial(payload);
+    const registered = await accountProgress(auth,user).catch(() => null);
+    if (!sameSession() || !isCurrent()) return;
     let saved = 'null';
     try {
       const value = localStorage.getItem(key);
@@ -205,6 +268,23 @@ export async function renderMTR(main, auth, grants, user, isCurrent) {
     player.setAttribute('data-parcours-player', '');
     player.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
     player.style.cssText = 'display:block;width:100%;height:80dvh;min-height:26rem;border:1px solid #9aada6;border-radius:1rem;margin-block:1rem';
+    const syncStatus=node('p',syncResult.offline?'Gespeichert auf diesem Gerät. Der Kontoabgleich folgt, sobald wieder eine Verbindung besteht.':'','subtle');
+    syncStatus.role='status';
+    let syncPending=false;
+    let syncTimer;
+    let playerSaved=readLocal(owner);
+    const flush = async () => {
+      clearTimeout(syncTimer);
+      if (!sameSession()) return;
+      try {
+        const conflict=await synchronize({pull:false});
+        syncStatus.textContent=conflict?'Im Konto gibt es einen anderen Stand. Ihr Fortschritt bleibt auf diesem Gerät gespeichert. Öffnen Sie den Parcours erneut, um einen Stand auszuwählen.':'';
+        syncPending=Boolean(conflict);
+      } catch {
+        syncStatus.textContent='Auf diesem Gerät gespeichert. Der Kontoabgleich wird bei der nächsten Verbindung erneut versucht.';
+        syncPending=true;
+      }
+    };
     let certificatePending = false;
     let registeredDate = registered?.certificateDate;
     let registration;
@@ -226,7 +306,17 @@ export async function renderMTR(main, auth, grants, user, isCurrent) {
         document.dispatchEvent(new Event('rm-parcours-escape'));
       } else if (action === 'save' && value.length <= 100_000) {
         try {
+          if (value===playerSaved) return;
+          if(readLocal(owner)!==playerSaved) {
+            localStorage.setItem(parallelKey,value);
+            syncStatus.textContent='Ein anderes Browserfenster hat den Stand geändert. Ihr Stand aus diesem Fenster wurde separat gespeichert. Öffnen Sie den Parcours erneut.';
+            return;
+          }
           localStorage.setItem(key, value);
+          playerSaved=value;
+          syncPending=true;
+          clearTimeout(syncTimer);
+          syncTimer=setTimeout(flush,700);
           if (!registeredDate && parcoursCompletionClaim(value)) registerCompletion().catch(() => {});
         }
         catch {
@@ -236,6 +326,7 @@ export async function renderMTR(main, auth, grants, user, isCurrent) {
       } else if (action === 'certificate' && value === '' && !certificatePending) {
         certificatePending = true;
         try {
+          if(syncPending) await flush();
           const progress = await accountProgress(auth, user);
           if (!isActive()) return;
           await downloadAccountCertificate(user, progress, isActive);
@@ -249,16 +340,21 @@ export async function renderMTR(main, auth, grants, user, isCurrent) {
       }
     };
     window.addEventListener('message', receive);
+    window.addEventListener('online',flush);
     stopPlayer = () => {
       window.removeEventListener('message', receive);
+      window.removeEventListener('online',flush);
+      clearTimeout(syncTimer);
+      if(syncPending)void flush();
       player.remove();
+      syncStatus.remove();
     };
     player.srcdoc = template.replace('RM_MTR_STATE_JSON', () => safeJSON(saved))
       .replace('RM_MTR_CERTIFIED_JSON', String(Boolean(registeredDate)))
       .replace('RM_MTR_MATERIAL_JSON', () => safeJSON(material))
       .replace('</body>', "<script>document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open]'))window.parent.postMessage({channel:'rm-mtr',action:'escape-focus',value:''},'*');});</script></body>");
     message.hidden = true;
-    main.append(player);
+    main.append(syncStatus,player);
   } catch {
     if (isCurrent()) {
       message.hidden = false;
