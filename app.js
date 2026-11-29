@@ -15,7 +15,7 @@ import {progressSync} from './progress-sync.mjs?v=20261111-guided-learning';
 import {syncPanel} from './progress-sync-ui.mjs?v=20261111-guided-learning';
 import {renderSearch} from './search.js?v=20261126-parcours-dialog-fit';
 import {renderPodcast} from './podcast.js?v=20261126-parcours-quellen';
-import {renderProgress,progressBadge,catalogOverall} from './progress-overview.mjs?v=20261129-parcours-sync';
+import {renderProgress,progressBadge,catalogOverall} from './progress-overview.mjs?v=20261129-parcours-certificate-name';
 import {renderCourseLearning} from './course-learning.js?v=20261111-guided-learning';
 import {progressStore} from './progress-store.mjs?v=20261111-guided-learning';
 import {renderReferences} from './references.js?v=20261111-guided-learning';
@@ -23,8 +23,8 @@ import {formatSlideText} from './slide-tools.js?v=20261111-guided-learning';
 import {loginPanel} from './email-login.js?v=20261111-guided-learning';
 import {passwordPanel} from './password-panel.mjs?v=20261111-guided-learning';
 import {renderLegal} from './legal.js?v=20261125-brevo';
-import {renderPractice,renderPracticeOverview} from './practice.js?v=20261129-parcours-sync';
-import {renderMTR,closeMTR} from './mtr.js?v=20261129-parcours-sync';
+import {renderPractice,renderPracticeOverview} from './practice.js?v=20261129-parcours-certificate-name';
+import {renderMTR,closeMTR} from './mtr.js?v=20261129-parcours-certificate-name';
 import {renderCasework} from './casework.js?v=20261125-casefile-paper';
 import {renderCasefile,closeActiveCasefile} from './casefile.js?v=20261126-web-release';
 import {accountTools} from './account-tools.js?v=20261111-guided-learning';
@@ -242,6 +242,9 @@ async function account(){
    try{const {error}=await auth.client.auth.signOut({scope:'local'});if(error)throw error;await sessionManager.refresh();}
    catch{target.disabled=false;const text='Abmelden derzeit nicht möglich. Bitte versuchen Sie es erneut.';box.append(status(text));notify({kind:'error',title:'Abmeldung nicht abgeschlossen',text});}
   },'secondary'));main.append(box);
+  auth.parcoursCertificateName(owner).then(name=>{
+   if(name&&version===routeVersion&&user?.id===owner)box.insertBefore(el('p','Name für das Parcours-Zertifikat · '+name),box.lastChild);
+  }).catch(()=>{});
   const grantBox=card('🔓 Ihre Freischaltungen');grantBox.classList.add('account-grants');
   for(const grant of grants.filter(g=>hasAccess(g.scope,[g])))grantBox.append(el('p',`${scopeLabel(grant.scope)} · ${accessDuration(grant.expires_at)}`));
   if(!grantBox.querySelector('p'))grantBox.append(el('p',sessionProblem?'Ihre Freischaltungen konnten gerade nicht geprüft werden.':'Noch kein zusätzlicher Web-Zugang aktiv. Kurse 1 und 2 bleiben kostenlos.'));
@@ -280,7 +283,7 @@ try{
  catalog=await fetch('./catalog.json?v=20261125-podcast-mtr').then(r=>{if(!r.ok)throw Error();return r.json();});
  await route();window.addEventListener('hashchange',()=>{resetScrollOnRoute=true;route();});
  try{
-  auth=await import('./auth.js?v=20261129-parcours-sync');
+  auth=await import('./auth.js?v=20261129-parcours-certificate-name');
   sessionManager=sessionCoordinator({readUser:auth.currentUser,readGrants:auth.getGrants,apply:async next=>{
    const previousOwner=user?.id??null,previousGrants=grantDetails(grants),first=!authSettled;
    const feedback=sessionFeedback(previousOwner,next.user?.id??null,{initial:first,returningFromLogin:returningFromLogin&&!loginReturnFailed});

@@ -11,12 +11,16 @@ const storageKey = owner => 'rm.mtr-parcours.v1.' + owner;
 
 export function parcoursAccountName(user) {
   if (!user?.id) return null;
-  for (const value of [user.user_metadata?.full_name, user.user_metadata?.name, user.email]) {
-    if (typeof value !== 'string') continue;
-    const name = value.trim().replace(/\s+/gu, ' ');
-    if (name && [...name].length <= 120) return name;
+  for (const value of [user.user_metadata?.full_name, user.user_metadata?.name]) {
+    const name = normalizedCertificateName(value);
+    if (name) return name;
   }
   return null;
+}
+function normalizedCertificateName(value) {
+  if (typeof value !== 'string') return null;
+  const name = value.trim().replace(/\s+/gu, ' ');
+  return name && [...name].length <= 120 && !/[@\p{Cc}]/u.test(name) ? name : null;
 }
 function completionDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return null;
@@ -91,11 +95,15 @@ async function accountProgress(auth, user) {
   const certificateDate = completionDate(result?.completed_at);
   return {...parcoursProgress(saved), certificateDate, stats:parcoursCertificateStats(saved, certificateDate)};
 }
-async function downloadAccountCertificate(user, progress, isCurrent) {
-  const name = parcoursAccountName(user);
-  if (!name) throw Error('In Ihrem Konto ist kein Name und keine E-Mail-Adresse hinterlegt.');
+async function downloadAccountCertificate(auth, user, progress, isCurrent) {
+  if (!progress.certificateDate) throw Error('Das Zertifikat ist nach allen 41 Aufgaben verfügbar.');
+  let name = await auth.parcoursCertificateName(user.id);
+  if (!isCurrent()) return false;
+  if (!name) name = await confirmCertificateName(auth, user, isCurrent);
+  if (!name || !isCurrent()) return false;
   const {downloadParcoursCertificate} = await import('./certificate.mjs?v=20261129-parcours-sync');
-  return downloadParcoursCertificate(name, progress, isCurrent);
+  await downloadParcoursCertificate(name, progress, isCurrent);
+  return isCurrent();
 }
 function activeSession(auth) {
   const guard = auth.progressSessionGuard;
@@ -108,6 +116,62 @@ function node(tag, text, className) {
   if (text) element.textContent = text;
   if (className) element.className = className;
   return element;
+}
+function confirmCertificateName(auth, user, isCurrent) {
+  return new Promise(resolve => {
+    const dialog = node('dialog', null, 'slide-search-dialog parcours-name-dialog');
+    const title = node('h2', 'Name für das Parcours-Zertifikat');
+    title.id = 'parcours-name-title';
+    dialog.setAttribute('aria-labelledby', title.id);
+    const form = node('form', null, 'casefile-decision');
+    const label = node('label', 'Vor- und Nachname');
+    const input = node('input');
+    input.value = parcoursAccountName(user) ?? '';
+    input.autocomplete = 'name';
+    input.required = true;
+    label.append(input);
+    const feedback = node('p');
+    feedback.role = 'status';
+    const confirm = node('button', 'Bestätigen und PDF herunterladen', 'button');
+    confirm.type = 'submit';
+    const cancel = node('button', 'Abbrechen', 'button secondary');
+    cancel.type = 'button';
+    cancel.onclick = () => dialog.close();
+    dialog.addEventListener('cancel', event => { if (confirm.disabled) event.preventDefault(); });
+    let savedName = null;
+    dialog.addEventListener('close', () => { dialog.remove(); resolve(savedName); }, {once:true});
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const proposedName = normalizedCertificateName(input.value);
+      if (!proposedName) {
+        feedback.textContent = 'Geben Sie einen Namen mit 1 bis 120 Zeichen ein.';
+        input.focus();
+        return;
+      }
+      if (!isCurrent()) { dialog.close(); return; }
+      confirm.disabled = true;
+      cancel.disabled = true;
+      input.readOnly = true;
+      try {
+        const result = await auth.parcoursCertificateName(user.id, proposedName);
+        if (!dialog.open) return;
+        if (!result) throw Error();
+        savedName = result;
+        dialog.close();
+      } catch {
+        feedback.textContent = 'Der Name konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.';
+      } finally {
+        confirm.disabled = false;
+        cancel.disabled = false;
+        input.readOnly = false;
+      }
+    };
+    form.append(node('p', 'Der bestätigte Name wird in Ihrem Konto gespeichert und erscheint auf weiteren Parcours-Zertifikaten. Bei Korrekturen hilft der Support.'), label, feedback, confirm, cancel);
+    dialog.append(title, form);
+    document.body.append(dialog);
+    dialog.showModal();
+    input.focus();
+  });
 }
 function link(text, href) {
   const element = node('a', text, 'button secondary');
@@ -161,8 +225,7 @@ export function parcoursProgressCard(user, auth, grants) {
     try {
       const current = await check();
       if (!current) return;
-      await downloadAccountCertificate(user, current, isCurrent);
-      if (isCurrent()) status.textContent = 'PDF erstellt.';
+      if (await downloadAccountCertificate(auth, user, current, isCurrent)) status.textContent = 'PDF erstellt.';
     } catch (error) {
       if (isCurrent()) status.textContent = error.message || 'PDF konnte nicht erstellt werden.';
     } finally { download.disabled = false; }
@@ -181,6 +244,7 @@ async function checkedMaterial(payload) {
   return payload.material;
 }
 export function closeMTR() {
+  document.querySelector('dialog.parcours-name-dialog')?.close();
   stopPlayer?.();
   stopPlayer = undefined;
 }
@@ -329,7 +393,7 @@ export async function renderMTR(main, auth, grants, user, isCurrent) {
           if(syncPending) await flush();
           const progress = await accountProgress(auth, user);
           if (!isActive()) return;
-          await downloadAccountCertificate(user, progress, isActive);
+          await downloadAccountCertificate(auth, user, progress, isActive);
         } catch (error) {
           if (!isActive()) return;
           message.hidden = false;
