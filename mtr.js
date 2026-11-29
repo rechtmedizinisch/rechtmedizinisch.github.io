@@ -95,12 +95,23 @@ async function accountProgress(auth, user) {
   const certificateDate = completionDate(result?.completed_at);
   return {...parcoursProgress(saved), certificateDate, stats:parcoursCertificateStats(saved, certificateDate)};
 }
-async function downloadAccountCertificate(auth, user, progress, isCurrent) {
-  if (!progress.certificateDate) throw Error('Das Zertifikat ist nach allen 41 Aufgaben verfügbar.');
+async function downloadAccountCertificate(auth, user, prepare, isCurrent) {
+  let pending;
+  const ready = () => pending ??= Promise.resolve().then(prepare).then(progress => {
+    if (!progress?.certificateDate) throw Error('Das Zertifikat ist nach allen 41 Aufgaben verfügbar.');
+    return progress;
+  });
+  ready().catch(() => {});
   let name = await auth.parcoursCertificateName(user.id);
   if (!isCurrent()) return false;
-  if (!name) name = await confirmCertificateName(auth, user, isCurrent);
+  if (!name) name = await confirmCertificateName(user, isCurrent, async proposedName => {
+    try { await ready(); }
+    catch (error) { pending = undefined; throw error; }
+    if (!isCurrent()) return null;
+    return auth.parcoursCertificateName(user.id, proposedName);
+  });
   if (!name || !isCurrent()) return false;
+  const progress = await ready();
   const {downloadParcoursCertificate} = await import('./certificate.mjs?v=20261129-parcours-sync');
   await downloadParcoursCertificate(name, progress, isCurrent);
   return isCurrent();
@@ -117,7 +128,7 @@ function node(tag, text, className) {
   if (className) element.className = className;
   return element;
 }
-function confirmCertificateName(auth, user, isCurrent) {
+function confirmCertificateName(user, isCurrent, saveName) {
   return new Promise(resolve => {
     const dialog = node('dialog', null, 'slide-search-dialog parcours-name-dialog');
     const title = node('h2', 'Name für das Parcours-Zertifikat');
@@ -152,8 +163,9 @@ function confirmCertificateName(auth, user, isCurrent) {
       confirm.disabled = true;
       cancel.disabled = true;
       input.readOnly = true;
+      feedback.textContent = 'Zertifikat wird vorbereitet …';
       try {
-        const result = await auth.parcoursCertificateName(user.id, proposedName);
+        const result = await saveName(proposedName);
         if (!dialog.open) return;
         if (!result) throw Error();
         savedName = result;
@@ -223,9 +235,7 @@ export function parcoursProgressCard(user, auth, grants) {
   download.onclick = async () => {
     download.disabled = true;
     try {
-      const current = await check();
-      if (!current) return;
-      if (await downloadAccountCertificate(auth, user, current, isCurrent)) status.textContent = 'PDF erstellt.';
+      if (await downloadAccountCertificate(auth, user, check, isCurrent)) status.textContent = 'PDF erstellt.';
     } catch (error) {
       if (isCurrent()) status.textContent = error.message || 'PDF konnte nicht erstellt werden.';
     } finally { download.disabled = false; }
@@ -390,10 +400,10 @@ export async function renderMTR(main, auth, grants, user, isCurrent) {
       } else if (action === 'certificate' && value === '' && !certificatePending) {
         certificatePending = true;
         try {
-          if(syncPending) await flush();
-          const progress = await accountProgress(auth, user);
-          if (!isActive()) return;
-          await downloadAccountCertificate(auth, user, progress, isActive);
+          await downloadAccountCertificate(auth, user, async () => {
+            if (syncPending) await flush();
+            return isActive() ? accountProgress(auth, user) : null;
+          }, isActive);
         } catch (error) {
           if (!isActive()) return;
           message.hidden = false;
