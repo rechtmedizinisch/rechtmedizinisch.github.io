@@ -1,6 +1,6 @@
 import {allPodcastEpisodes} from './podcast-listening.mjs?v=20261125-podcast-mtr';
 import {openReferenceDialog} from './context-help.mjs?v=20261126-parcours-dialog-fit';
-import {searchIndex,searchEntries} from './search-engine.mjs?v=20261111-guided-learning';
+import {searchIndex,searchEntries} from './search-engine.mjs?v=20261208-fallwerkstatt';
 import {safeURL} from './policy.mjs?v=20261111-guided-learning';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const resultKinds={Spezialkurse:['✚','teal'],Kurse:['📚','teal'],Folien:['▤','blue'],Begriffe:['📖','teal'],Berufsstart:['🩺','gold'],Gesundheitsberufe:['✚','blue'],Schaubilder:['◈','gold'],Urteile:['⚖','indigo'],Normen:['§','indigo'],Podcast:['🎙','gold']};

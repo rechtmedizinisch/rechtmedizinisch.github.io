@@ -48,16 +48,17 @@ export function renderAtlasReading(main,content,library=[],options={}){
  }
  const reading=content.diagramAsset?element('details',null,'atlas-explanations'):element('div');
  if(content.diagramAsset)reading.append(element('summary','Ausführliche Erläuterungen'));
- const originalFacts=(content.sections??[]).find(row=>row.originalCourtText&&row.title==='Tatbestand');
+ const originalFacts=(content.sections??[]).find(row=>row.originalCourtText&&(row.courtFacts||row.title==='Tatbestand'));
  const sourceTitles=new Map((content.sources??[]).map(source=>[source.url,source.title]));
  const courtLinks=courtSourceLinks({links:[...sourceTitles.keys()]}).filter(link=>link.decision);
  function sectionCard(row){
-  const box=card(row.title,row.body,row.role);
+  const box=card(row.title,row.originalCourtText?null:row.body,row.role);
   if(row.originalCourtText){
    box.dataset.noReferenceHelp='';
-   box.prepend(element('p','Gerichtstext vom '+row.courtDate+' · Gesetzesbezeichnungen in dieser Lesefassung ergänzt. Maßgeblich ist die damalige Gesetzesfassung.','subtle'));
+   box.append(element('p',row.body,'casework-original'));
+   box.prepend(element('p',row.courtTextNote??('Gerichtstext vom '+row.courtDate+' · Gesetzesbezeichnungen in dieser Lesefassung ergänzt. Maßgeblich ist die damalige Gesetzesfassung.'),'subtle'));
   }
-  if(content.type==='case'&&row.role==='facts'&&row.title==='Sachverhalt'&&(originalFacts||courtLinks.length)){
+  if(content.type==='case'&&(row.courtFactsAnchor||(row.role==='facts'&&row.title==='Sachverhalt'))&&(originalFacts||courtLinks.length)){
    const details=element('details',null,'casework-original-facts');details.dataset.noReferenceHelp='';
    details.append(element('summary',originalFacts?'Gerichtlichen Sachverhalt lesen':'Sachverhalt in der Originalentscheidung nachlesen'));
    if(originalFacts)details.append(sectionCard(originalFacts));

@@ -76,7 +76,7 @@ export function renderCaseworkContent(main,data,{auth,isCurrent,store,id=''}){
   const box=el('details',null,'casework-original-facts');
   box.dataset.noReferenceHelp='';
   box.append(el('summary',facts?'Gerichtlichen Sachverhalt lesen':'Sachverhalt in der Originalentscheidung nachlesen'));
-  if(facts)box.append(el('p',entry.original.label,'subtle'),el('p',facts,'casework-original'));
+  if(facts)box.append(el('p',entry.original.factsNote??entry.original.label,'subtle'),el('p',facts,'casework-original'));
   else box.append(el('p','Der Sachverhalt steht im Tatbestand oder in den Gründen der verlinkten Entscheidung.','subtle'));
   source(box,links);
   return box;
@@ -105,13 +105,18 @@ export function renderCaseworkContent(main,data,{auth,isCurrent,store,id=''}){
    entry.questions.forEach((q,i)=>reader.append(cardBox(`${i+1} · ${q.text}`,decision.answers[i],'reasoning')));
    reader.append(cardBox('Merksatz',decision.takeaway,'takeaway'),cardBox('Heutige Einordnung',decision.lawComparison,'source'),helpLinks(entry));
    const original=el('details',null,'card');original.dataset.noReferenceHelp='';original.append(el('summary','Gerichtstext lesen'),el('p',entry.original.label,'subtle'));
-   for(const [key,title] of [['facts','Tatbestand'],['tenor','Tenor'],['reasons','Entscheidungsgründe']])if(entry.original[key])original.append(el('h3',title),el('p',entry.original[key],'casework-original'));
+   for(const [key,title] of [['facts',entry.original.factsTitle??'Tatbestand'],['tenor','Tenor'],['reasons','Entscheidungsgründe']]){
+    if(!entry.original[key])continue;
+    original.append(el('h3',title));
+    if(key==='facts'&&entry.original.factsNote)original.append(el('p',entry.original.factsNote,'subtle'));
+    original.append(el('p',entry.original[key],'casework-original'));
+   }
    source(original,courtSourceLinks(entry.source));reader.append(original);
    if(state.completed)reader.append(el('p','✓ Fall bearbeitet','badge'));else reader.append(button('Fall als bearbeitet markieren',()=>{action('complete');notify({title:'Fall als bearbeitet markiert',text:'Ihr Fortschritt in der Fallwerkstatt wurde gespeichert.'});},'button'));
    if(entry.canonicalMaterialId)reader.append(link('Fall in der Wissensbibliothek','#material/'+encodeURIComponent('atlas:'+entry.canonicalMaterialId)));
    if(entry.relatedCaseIds?.length){const related=cardBox('Fälle im Vergleich');for(const targetId of entry.relatedCaseIds){const target=data.cases.find(c=>c.id===targetId);if(target)related.append(link(caseCode(target)+' · '+target.title,'#casework/'+encodeURIComponent(target.id)));}reader.append(related);}
   }
-  footer.append(step?button('Zurück',()=>action('back')):link('Fälle','#casework'));
+  footer.append(step?button(step===1?'Zurück zum Sachverhalt':'Zurück zu den Fragen',()=>action('back')):link('Zur Fallübersicht','#casework'));
   footer.append(step<2?button(step===0?'Zu den Fragen':'Entscheidung ansehen',()=>action('next'),'button'):link('Zur Fallübersicht','#casework','button'));
  }
  drawReader();
