@@ -25,7 +25,7 @@ const careerEntries=[['Vor meinem PJ',['pj-rolle','pj-plan','kompetenz-pj','aufk
 let entries,libraryRequest;
 export function loadLibraryEntries(){
  if(entries)return Promise.resolve(entries);
- libraryRequest??=fetch('./library.json?v=20261209-direkte-urteile').then(response=>{
+ libraryRequest??=fetch('./library.json?v=20261209-rechtsfolgen').then(response=>{
   if(!response.ok)throw Error('Bibliothek nicht erreichbar');
   return response.json();
  }).then(rows=>entries=rows).catch(error=>{libraryRequest=null;throw error;});
