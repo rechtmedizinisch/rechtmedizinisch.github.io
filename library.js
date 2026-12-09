@@ -8,7 +8,7 @@ import {formatSlideText,downloadSlides} from './slide-tools.js?v=20261111-guided
 import {hasAccess,safeURL} from './policy.mjs?v=20261111-guided-learning';
 import {hasMaterialAccess} from './material-access.mjs?v=20261111-guided-learning';
 import {fetchGraphicDownload} from './graphic-download.mjs?v=20261111-guided-learning';
-import {renderAtlasReading,renderAtlasFocus,renderPodcastReading} from './atlas-reading.mjs?v=20261208-fallwerkstatt';
+import {renderAtlasReading,renderAtlasFocus,renderPodcastReading} from './atlas-reading.mjs?v=20261209-direkte-urteile';
 import {atlasDestination,atlasReadingLabel,focusedPodcastNode,materialReadingKey,slideDestination} from './atlas-navigation.mjs?v=20261111-guided-learning';
 import {learningTrail,learningTrailBack,learningTrailLink,learningTrailId,renderLearningPath} from './learning-paths.mjs?v=20261111-guided-learning';
 import {renderPodcastListening,loadPodcastEpisodes} from './podcast-listening.mjs?v=20261125-podcast-mtr';
@@ -25,7 +25,7 @@ const careerEntries=[['Vor meinem PJ',['pj-rolle','pj-plan','kompetenz-pj','aufk
 let entries,libraryRequest;
 export function loadLibraryEntries(){
  if(entries)return Promise.resolve(entries);
- libraryRequest??=fetch('./library.json?v=20261208-fallwerkstatt').then(response=>{
+ libraryRequest??=fetch('./library.json?v=20261209-direkte-urteile').then(response=>{
   if(!response.ok)throw Error('Bibliothek nicht erreichbar');
   return response.json();
  }).then(rows=>entries=rows).catch(error=>{libraryRequest=null;throw error;});

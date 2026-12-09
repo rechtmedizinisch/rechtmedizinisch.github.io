@@ -13,22 +13,22 @@ import {homeLearning} from './home-learning.mjs?v=20261126-parcours-quellen';
 import {progressActions} from './progress-actions.mjs?v=20261111-guided-learning';
 import {progressSync} from './progress-sync.mjs?v=20261111-guided-learning';
 import {syncPanel} from './progress-sync-ui.mjs?v=20261111-guided-learning';
-import {renderSearch} from './search.js?v=20261208-fallwerkstatt';
+import {renderSearch} from './search.js?v=20261209-direkte-urteile';
 import {renderPodcast} from './podcast.js?v=20261126-parcours-quellen';
 import {renderProgress,progressBadge,catalogOverall} from './progress-overview.mjs?v=20261129-parcours-certificate-speed';
 import {renderCourseLearning} from './course-learning.js?v=20261111-guided-learning';
 import {progressStore} from './progress-store.mjs?v=20261111-guided-learning';
-import {renderReferences} from './references.js?v=20261111-guided-learning';
+import {renderReferences} from './references.js?v=20261209-direkte-urteile';
 import {formatSlideText} from './slide-tools.js?v=20261111-guided-learning';
 import {loginPanel} from './email-login.js?v=20261111-guided-learning';
 import {passwordPanel} from './password-panel.mjs?v=20261111-guided-learning';
 import {renderLegal} from './legal.js?v=20261125-brevo';
 import {renderPractice,renderPracticeOverview} from './practice.js?v=20261129-parcours-certificate-speed';
 import {renderMTR,closeMTR} from './mtr.js?v=20261129-parcours-certificate-speed';
-import {renderCasework} from './casework.js?v=20261209-fallnavigation';
+import {renderCasework} from './casework.js?v=20261209-direkte-urteile';
 import {renderCasefile,closeActiveCasefile} from './casefile.js?v=20261126-web-release';
 import {accountTools} from './account-tools.js?v=20261111-guided-learning';
-import {renderLibrary,courseMaterials,loadLibraryEntries} from './library.js?v=20261208-fallwerkstatt';
+import {renderLibrary,courseMaterials,loadLibraryEntries} from './library.js?v=20261209-direkte-urteile';
 import {readingViewState} from './reading-view-state.mjs?v=20261111-guided-learning';
 import {config} from './config.js?v=20261111-guided-learning';
 import {installContextHelp} from './context-help.mjs?v=20261126-parcours-dialog-fit';
@@ -280,7 +280,7 @@ async function route(){
  }
 }
 try{
- catalog=await fetch('./catalog.json?v=20261125-podcast-mtr').then(r=>{if(!r.ok)throw Error();return r.json();});
+ catalog=await fetch('./catalog.json?v=20261209-direkte-urteile').then(r=>{if(!r.ok)throw Error();return r.json();});
  await route();window.addEventListener('hashchange',()=>{resetScrollOnRoute=true;route();});
  try{
   auth=await import('./auth.js?v=20261129-parcours-certificate-name');

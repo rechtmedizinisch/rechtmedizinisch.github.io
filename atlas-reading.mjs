@@ -1,6 +1,6 @@
-import { sourceTitle, courtSourceLinks } from './source-titles.mjs?v=20261125-source-titles';
+import { sourceTitle, courtSourceLinks } from './source-titles.mjs?v=20261209-direkte-urteile';
 import {formatSlideText} from './slide-tools.js?v=20261111-guided-learning';
-import {safeURL} from './policy.mjs?v=20261111-guided-learning';
+import {safeURL} from './policy.mjs?v=20261209-direkte-urteile';
 import {protectReferences} from './presentation-theme.mjs?v=20261111-guided-learning';
 import {focusedAtlasNode,focusedPodcastNode,schemaDestination,materialReadingKey,slideDestination} from './atlas-navigation.mjs?v=20261111-guided-learning';
 import {learningTrailLink,learningTrailSource} from './learning-paths.mjs?v=20261111-guided-learning';

@@ -1,7 +1,7 @@
 const fields=new Set(['title','subtitle','goals','body','text','searchText','explanation','practice','definition','summary','prompt','question','label','description','tenor','holding','status','docket','court','category','source','sourceCaseId','searchTerms','eyebrow','kind','bridge','feedback','answer','keywords','from','relation','to']);
 export function searchableText(value){
   if(Array.isArray(value))return value.map(searchableText).join(' ');
-  if(value?.courtFacts===true)return '';
+  if(value?.courtFacts===true||value?.courtTextVerbatim===true)return '';
   if(value&&typeof value==='object')return Object.entries(value).map(([key,v])=>{if(['assets','publicAssets','materials','courses','courseIds','links','sourcePages'].includes(key))return '';if(typeof v==='string')return fields.has(key)?v:'';if(Array.isArray(v)&&!fields.has(key))return v.filter(x=>x&&typeof x==='object').map(searchableText).join(' ');return searchableText(v);}).join(' ');
   return typeof value==='string'?value:'';
 }

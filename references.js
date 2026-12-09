@@ -1,4 +1,4 @@
-import {safeURL} from './policy.mjs?v=20261111-guided-learning';
+import {safeURL} from './policy.mjs?v=20261209-direkte-urteile';
 import {protectReferences} from './presentation-theme.mjs?v=20261111-guided-learning';
 import {roleIcon} from './atlas-reading.mjs?v=20261111-guided-learning';
 
@@ -38,7 +38,7 @@ export function renderReferences(main,type,catalog,selectedId){
       if(r.atlasId){const a=node('a','Sachverhalt, Entscheidung & Gründe lesen','button');a.href='#material/'+encodeURIComponent('atlas:'+r.atlasId);card.append(a);}
       const more=node('details'),summary=node('summary','Einordnung & Praxistransfer lesen');more.append(summary);
       for(const d of [detail('Tragende Aussage',r.holding,'judgment-holding','reasoning'),detail('Praxis-Merksatz',r.practice,'judgment-practice','takeaway'),detail('Rechtsstand',r.status,'subtle','source')])if(d)more.append(d);
-      const links=node('div',null,'reference-actions');links.append(source('Originalquelle / Fundstelle',r.url));if(r.alternativeUrl)links.append(source('Alternative Quelle',r.alternativeUrl));more.append(links);
+      const links=node('div',null,'reference-actions');links.append(source(r.directSourceTitle??('Fundstelle · '+r.docket),r.url));if(r.alternativeUrl)links.append(source('Alternative Quelle',r.alternativeUrl));more.append(links);
       if(r.courseIds?.length){const courses=node('div',null,'reference-course-links');courses.append(node('p','Passende Kurse','section-number'));for(const id of r.courseIds){const c=catalog.catalog.find(c=>c.id===id);if(c){const a=node('a',`Kurs ${String(c.no).padStart(2,'0')} · ${c.title} →`);a.href=`#course/${id}`;courses.append(a);}}more.append(courses);}
       card.append(more);results.append(card);
     }}else{

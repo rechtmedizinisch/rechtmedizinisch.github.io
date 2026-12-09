@@ -1,5 +1,5 @@
-import { sourceTitle,courtSourceLinks } from './source-titles.mjs?v=20261125-source-titles';
-import {officialCourtURL} from './court-sources.mjs?v=20261111-guided-learning';
+import { sourceTitle,courtSourceLinks } from './source-titles.mjs?v=20261209-direkte-urteile';
+import {officialCourtURL} from './court-sources.mjs?v=20261209-direkte-urteile';
 import {roleIcon,readingHeading} from './reading-style.mjs?v=20261126-web-release';
 import {hasAccess} from './policy.mjs?v=20261111-guided-learning';
 import {protectReferences} from './presentation-theme.mjs?v=20261111-guided-learning';
@@ -15,7 +15,7 @@ export async function renderCasework(main,auth,grants,isCurrent,store,id=''){
  main.append(link('Zurück zu Üben','#practice'));
  const unlocked=!!auth&&hasAccess('practice',grants);
  const loading=el('p','Die Fallwerkstatt wird geladen …','notice');main.append(loading);
- let data;try{if(unlocked)data=await auth.getCourse('practice:casework-202611');else{const response=await fetch('./casework-demo.json?v=20261208-fallwerkstatt');if(response.ok){data=await response.json();if(data.cases.length!==1||data.cases[0].id!==workshopDemoID)throw Error('Invalid demo');const trial=data.cases[0];data.cases=workshopCases.map(row=>row.id===workshopDemoID?trial:{...row,locked:true});}}}catch{data=null;}
+ let data;try{if(unlocked)data=await auth.getCourse('practice:casework-202611');else{const response=await fetch('./casework-demo.json?v=20261209-direkte-urteile');if(response.ok){data=await response.json();if(data.cases.length!==1||data.cases[0].id!==workshopDemoID)throw Error('Invalid demo');const trial=data.cases[0];data.cases=workshopCases.map(row=>row.id===workshopDemoID?trial:{...row,locked:true});}}}catch{data=null;}
  if(!isCurrent())return;loading.remove();
  if(!data||!Array.isArray(data.cases)||!data.cases.length||!Array.isArray(data.help)){
   main.append(el('p','Die Fallwerkstatt konnte nicht geladen werden. Bitte versuchen Sie es erneut.','notice'),button('Erneut versuchen',()=>{if(isCurrent()){main.replaceChildren();renderCasework(main,auth,grants,isCurrent,store,id);}}));return;
