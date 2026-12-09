@@ -181,3 +181,7 @@ section.casework-question{display:block}
  .casefile-document-dialog>.context-dialog-header h2 { font-size:1.12rem; }
  .casefile-document-dialog>.context-dialog-header button { padding:.6rem .85rem; }
 }
+
+.casework-top-navigation { display:flex; flex-wrap:wrap; gap:.625rem; margin-block:1rem; }
+.casework-top-navigation > * { min-height:44px; margin:0; max-width:100%; overflow-wrap:anywhere; }
+.casework-reader { scroll-margin-block-start:var(--casefile-header-clearance,8rem); }

@@ -15,7 +15,7 @@ export async function renderCasework(main,auth,grants,isCurrent,store,id=''){
  main.append(link('Zurück zu Üben','#practice'));
  const unlocked=!!auth&&hasAccess('practice',grants);
  const loading=el('p','Die Fallwerkstatt wird geladen …','notice');main.append(loading);
- let data;try{if(unlocked)data=await auth.getCourse('practice:casework-202611');else{const response=await fetch('./casework-demo.json?v=20261125-casefile-paper');if(response.ok){data=await response.json();if(data.cases.length!==1||data.cases[0].id!==workshopDemoID)throw Error('Invalid demo');const trial=data.cases[0];data.cases=workshopCases.map(row=>row.id===workshopDemoID?trial:{...row,locked:true});}}}catch{data=null;}
+ let data;try{if(unlocked)data=await auth.getCourse('practice:casework-202611');else{const response=await fetch('./casework-demo.json?v=20261208-fallwerkstatt');if(response.ok){data=await response.json();if(data.cases.length!==1||data.cases[0].id!==workshopDemoID)throw Error('Invalid demo');const trial=data.cases[0];data.cases=workshopCases.map(row=>row.id===workshopDemoID?trial:{...row,locked:true});}}}catch{data=null;}
  if(!isCurrent())return;loading.remove();
  if(!data||!Array.isArray(data.cases)||!data.cases.length||!Array.isArray(data.help)){
   main.append(el('p','Die Fallwerkstatt konnte nicht geladen werden. Bitte versuchen Sie es erneut.','notice'),button('Erneut versuchen',()=>{if(isCurrent()){main.replaceChildren();renderCasework(main,auth,grants,isCurrent,store,id);}}));return;
@@ -94,10 +94,18 @@ export function renderCaseworkContent(main,data,{auth,isCurrent,store,id=''}){
   }search.oninput=draw;area.onchange=()=>{topic.value='';draw();};topic.onchange=draw;draw();return;
  }
  if(entry.locked){main.append(el('h2',entry.title),el('p','Dieser Fall ist in Premium enthalten. Ihr kostenloser Probefall bleibt jederzeit verfügbar.','notice'),link('Premium-Zugang ansehen','#shop'),link('Zum kostenlosen Probefall','#casework/'+encodeURIComponent(workshopDemoID)),link('Zur Fallübersicht','#casework'));return;}
- const reader=el('article',null,'casework-reader'),footer=el('nav',null,'casework-navigation');footer.setAttribute('aria-label','Im Fall blättern');main.append(link('Zur Fallübersicht','#casework'),reader,footer);
+ const topNav=el('nav',null,'casework-top-navigation');
+ topNav.setAttribute('aria-label','Fallübersicht und vorheriger Schritt');
+ const reader=el('article',null,'casework-reader'),footer=el('nav',null,'casework-navigation');
+ footer.setAttribute('aria-label','Im Fall blättern');
+ main.append(reader,footer);
+ function previousStep(step){return button(step===1?'Zurück zum Sachverhalt':'Zurück zu den Fragen',()=>action('back'));}
  function action(value){if(!isCurrent())return;store.caseworkAction(entry.id,value);refreshProgress();drawReader();reader.scrollIntoView({block:'start'});reader.querySelector('h2')?.focus({preventScroll:true});}
  function drawReader(){
-  if(!isCurrent())return;const state=stateFor(entry),step=state.step;reader.replaceChildren();footer.replaceChildren();const title=el('h2',`${caseCode(entry)} · ${entry.title}`);title.tabIndex=-1;reader.append(title,el('p',caseAreaLabel(entry),'badge'),el('p',`${entry.source.court} · ${entry.source.date} · ${entry.source.docket}`,'subtle'),el('p',`${step+1} / 3 · ${['Sachverhalt','Fragen','Entscheidung'][step]}`,'badge'));
+  if(!isCurrent())return;const state=stateFor(entry),step=state.step;reader.replaceChildren();footer.replaceChildren();topNav.replaceChildren(link('Zur Fallübersicht','#casework'));
+  if(step>0)topNav.append(previousStep(step));
+  const title=el('h2',`${caseCode(entry)} · ${entry.title}`);title.tabIndex=-1;reader.append(title,el('p',caseAreaLabel(entry),'badge'),el('p',`${entry.source.court} · ${entry.source.date} · ${entry.source.docket}`,'subtle'),el('p',`${step+1} / 3 · ${['Sachverhalt','Fragen','Entscheidung'][step]}`,'badge'));
+  reader.append(topNav);
   if(step===0){const facts=cardBox('Kurzsachverhalt',null,'facts');entry.facts.forEach(t=>facts.append(paragraph(t)));const original=originalFacts(entry);if(original)facts.append(original);reader.append(facts,cardBox('Wer ist beteiligt?',entry.roles,'facts','people'),cardBox('Genau unterscheiden',entry.clarification,'proof'));}
   else if(step===1){const questions=cardBox('Ihre Überlegungen',null,'question');questions.append(el('p','Welche Tatsachen und rechtlichen Voraussetzungen sind entscheidend? Formulieren Sie zunächst eine eigene Antwort.','subtle'));entry.questions.forEach((q,i)=>{const row=el('div',null,'casework-question');row.append(el('span',i+1,'casework-number'),paragraph(q.text));questions.append(row);});const facts=el('details',null,'card');facts.append(el('summary','Sachverhalt nochmals lesen'));entry.facts.forEach(t=>facts.append(paragraph(t)));const original=originalFacts(entry);if(original)facts.append(original);reader.append(questions,facts,helpLinks(entry));}
   else{
@@ -116,7 +124,7 @@ export function renderCaseworkContent(main,data,{auth,isCurrent,store,id=''}){
    if(entry.canonicalMaterialId)reader.append(link('Fall in der Wissensbibliothek','#material/'+encodeURIComponent('atlas:'+entry.canonicalMaterialId)));
    if(entry.relatedCaseIds?.length){const related=cardBox('Fälle im Vergleich');for(const targetId of entry.relatedCaseIds){const target=data.cases.find(c=>c.id===targetId);if(target)related.append(link(caseCode(target)+' · '+target.title,'#casework/'+encodeURIComponent(target.id)));}reader.append(related);}
   }
-  footer.append(step?button(step===1?'Zurück zum Sachverhalt':'Zurück zu den Fragen',()=>action('back')):link('Zur Fallübersicht','#casework'));
+  footer.append(step?previousStep(step):link('Zur Fallübersicht','#casework'));
   footer.append(step<2?button(step===0?'Zu den Fragen':'Entscheidung ansehen',()=>action('next'),'button'):link('Zur Fallübersicht','#casework','button'));
  }
  drawReader();
