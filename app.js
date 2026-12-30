@@ -1,8 +1,8 @@
-import {roleIcon} from './reading-style.mjs?v=20261230-recap';
-import {podcastListening,loadPodcastEpisodes,renderPodcastListening} from './podcast-listening.mjs?v=20261230-recap';
+import {roleIcon} from './reading-style.mjs?v=20261230-jahresueberblick-4';
+import {podcastListening,loadPodcastEpisodes,renderPodcastListening} from './podcast-listening.mjs?v=20261230-jahresueberblick-4';
 import {sessionCoordinator,grantDetails} from './session-coordinator.mjs?v=20261111-guided-learning';
 import {notify,sessionFeedback} from './feedback.mjs?v=20261111-guided-learning';
-import {createLearningUpdateNotice,webLearningUpdate} from './learning-update.mjs?v=20261230-recap';
+import {createLearningUpdateNotice,webLearningUpdate} from './learning-update.mjs?v=20261230-neujahr';
 import {codePanel} from './code-panel.mjs?v=20261111-guided-learning';
 import {renderCancellation} from './cancellation.js?v=20261111-guided-learning';
 import {billingPanel} from './billing.js?v=20261111-guided-learning';
@@ -13,8 +13,8 @@ import {homeLearning} from './home-learning.mjs?v=20261126-parcours-quellen';
 import {progressActions} from './progress-actions.mjs?v=20261111-guided-learning';
 import {progressSync} from './progress-sync.mjs?v=20261111-guided-learning';
 import {syncPanel} from './progress-sync-ui.mjs?v=20261111-guided-learning';
-import {renderSearch} from './search.js?v=20261230-recap';
-import {renderPodcast} from './podcast.js?v=20261230-recap';
+import {renderSearch} from './search.js?v=20261230-jahresueberblick-4';
+import {renderPodcast} from './podcast.js?v=20261230-jahresueberblick-4';
 import {renderProgress,progressBadge,catalogOverall} from './progress-overview.mjs?v=20261129-parcours-certificate-speed';
 import {renderCourseLearning} from './course-learning.js?v=20261111-guided-learning';
 import {progressStore} from './progress-store.mjs?v=20261111-guided-learning';
@@ -26,9 +26,9 @@ import {renderLegal} from './legal.js?v=20261125-brevo';
 import {renderPractice,renderPracticeOverview} from './practice.js?v=20261129-parcours-certificate-speed';
 import {renderMTR,closeMTR} from './mtr.js?v=20261129-parcours-certificate-speed';
 import {renderCasework} from './casework.js?v=20261209-direkte-urteile';
-import {renderCasefile,closeActiveCasefile} from './casefile.js?v=20261230-recap';
+import {renderCasefile,closeActiveCasefile} from './casefile.js?v=20261230-jahresueberblick-4';
 import {accountTools} from './account-tools.js?v=20261111-guided-learning';
-import {renderLibrary,courseMaterials,loadLibraryEntries} from './library.js?v=20261230-recap';
+import {renderLibrary,courseMaterials,loadLibraryEntries} from './library.js?v=20261230-jahresueberblick-4';
 import {readingViewState} from './reading-view-state.mjs?v=20261111-guided-learning';
 import {config} from './config.js?v=20261111-guided-learning';
 import {installContextHelp} from './context-help.mjs?v=20261126-parcours-dialog-fit';
@@ -177,31 +177,101 @@ function allowed(c){return c.free||hasAccess(`course:${String(c.no).padStart(2,'
 function badge(c){return el('span',c.free?'Kostenlos':allowed(c)?'✓ Freigeschaltet':'🔒 Premium',`badge ${allowed(c)?'':'lock'}`);}
 const courseSymbols=['🧭','⏱','⚖','📋','🔎','🤝','🏛','⚖','🩺','🛡','💊','🔗','⚖','🗂','🏛'];
 function courseCard(c){const n=card();n.classList.add('course-preview');if(c.free)n.classList.add('course-free');const top=el('div',undefined,'course-card-top'),symbol=el('span',courseSymbols[c.no-1]??'📚','course-symbol');symbol.setAttribute('aria-hidden','true');top.append(symbol,badge(c));n.append(top,el('p',`KURS ${String(c.no).padStart(2,'0')}`,'section-number'),el('h3',c.title),el('p',c.subtitle),progressBadge(c,learningStore(),catalog.courses.find(x=>x.id===c.id)),link('Kurs ansehen →',`#course/${c.id}`,'button secondary'));return n;}
-function home(){const hero=el('section',undefined,'hero'),copy=el('div',undefined,'hero-copy');copy.append(el('p','Medizinrecht verstehen. Sicherer handeln.','eyebrow'));const h=el('h1','Recht haben.');h.append(el('br'),el('span','Recht bekommen.'));copy.append(h,el('p','15 fallbasierte Kurse, Urteile und Normen. Für Medizin, Recht und alle Gesundheitsberufe.'),link('Kostenlos mit Kurs 1 starten →','#course/tag-01','button'));const image=el('img');image.src='assets/login-klinik-gericht-v1.webp';image.alt='Ärztin zwischen Behandlungszimmer und Gerichtssaal';hero.append(copy,image);main.append(hero,el('p','⚠ Lehr- und Lernangebot. Keine individuelle Rechts- oder medizinische Beratung.','notice disclaimer'));const intro=card('Ihr Einstieg ist kostenlos');intro.append(el('p','Kurse 1 und 2, Urteile und Normen sind ohne Anmeldung zugänglich. Weitere Inhalte öffnen Sie mit Premium, einem passenden Einzelkauf oder einem gültigen Freischaltcode.'),link('🎁 Kostenlos entdecken →','#free','button secondary'));const update=card('Änderungs-Display 2027');
- update.append(el('p','Januar · Neue Honorare und digitaler Medikationsplan. Juni · Standortplanung für Notfallzentren. Dezember · Zeitvorgaben für die 116117.'),
- link('Änderungen im Detail','#jahresblick/2027','button'),document.createTextNode(' '),link('Rückblick 2026','#jahresblick/2026','button secondary'));
+function home(){const hero=el('section',undefined,'hero'),copy=el('div',undefined,'hero-copy');copy.append(el('p','Medizinrecht verstehen. Sicherer handeln.','eyebrow'));const h=el('h1','Recht haben.');h.append(el('br'),el('span','Recht bekommen.'));copy.append(h,el('p','15 fallbasierte Kurse, Urteile und Normen. Für Medizin, Recht und alle Gesundheitsberufe.'),link('Kostenlos mit Kurs 1 starten →','#course/tag-01','button'));const image=el('img');image.src='assets/login-klinik-gericht-v1.webp';image.alt='Ärztin zwischen Behandlungszimmer und Gerichtssaal';hero.append(copy,image);main.append(hero,el('p','⚠ Lehr- und Lernangebot. Keine individuelle Rechts- oder medizinische Beratung.','notice disclaimer'));const intro=card('Ihr Einstieg ist kostenlos');intro.append(el('p','Kurse 1 und 2, Urteile und Normen sind ohne Anmeldung zugänglich. Weitere Inhalte öffnen Sie mit Premium, einem passenden Einzelkauf oder einem gültigen Freischaltcode.'),link('🎁 Kostenlos entdecken →','#free','button secondary'));const update=card('Medizinrecht im Jahresüberblick');
+ update.append(el('p','Organspende, KI in der Medizin, Patientenwille und neue Regeln für die Versorgung.'),
+ link('Ausblick 2027','#jahresblick/2027','button'),document.createTextNode(' '),link('Rückblick 2026','#jahresblick/2026','button secondary'));
  main.append(update,intro);homeLearning(main,catalog,learningStore());homePodcast();}
 function annual(id){
  const changes=podcastListening.changes, years=[...new Set(changes.map(r=>r.year))];
  const year=years.includes(id)?id:years[0], records=changes.filter(r=>r.year===year);
+ const months=['Weitere Termine','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+ const shortMonths=['Weitere Termine','Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.'];
+ const chronological=[1,2,3,4,5,6,7,8,9,10,11,12,0];
+ const title=year==='2026'?'Rückblick 2026':'Ausblick '+year;
+ let selectedMonth=null;
  const intro=card();
- intro.append(link('← Startseite','#home','back'),el('p','MEDIZINRECHT IM JAHRESVERLAUF · STAND 30.12.2026','section-number'),el('h1','Änderungs-Display '+year));
- for(const y of years)intro.append(link(y,'#jahresblick/'+y,y===year?'button':'button secondary'),document.createTextNode(' '));
- intro.append(el('p','Überblick und Quellen sind frei zugänglich. Die Kurse erfordern eine Freischaltung.'),link('Folge 9 · 2026 – Was ein Jahr','#podcast/recap-2026'));
+ intro.append(link('← Startseite','#home','back'),el('p','Medizinrecht im Jahresüberblick','section-number'),el('h1',title));
+ intro.append(reference('#podcast/recap-2026','Folge 9 · 2026 – Was für ein Jahr','Den Jahresrückblick hören','focus'));
+ const yearNav=el('nav',null,'annual-years');yearNav.setAttribute('aria-label','Jahr wählen');
+ for(const y of years){
+  const choice=link(y,'#jahresblick/'+y,y===year?'button':'button secondary');
+  if(y===year)choice.setAttribute('aria-current','page');yearNav.append(choice);
+ }
+ intro.append(yearNav);
  const select=el('select');select.setAttribute('aria-label','Rechtsgebiet');
  for(const area of ['Alle Bereiche',...new Set(records.map(r=>r.area))])select.append(el('option',area));
- intro.append(el('p','Nach Thema filtern'),select);
- const results=el('div',undefined,'annual-list');intro.classList.add('annual-head');main.append(intro,results);
+ const calendar=el('section',null,'annual-calendar'),calendarHeading=el('h2','Themen nach Monat'),monthGrid=el('div',null,'annual-months');
+ const toolbar=el('div',null,'annual-toolbar'),reset=el('button','Alle Monate anzeigen','button secondary');reset.type='button';
+ toolbar.append(calendarHeading,reset);calendar.append(toolbar,monthGrid);
+ const monthButtons=new Map();
+ for(const index of chronological){
+  const count=records.filter(r=>(r.month??0)===index).length;
+  if(index===0&&!count)continue;
+  const choice=el('button',null,'annual-month');choice.type='button';choice.disabled=!count;
+  if(index===0)choice.classList.add('annual-month-unscheduled');
+  const countText=count?`${count} ${count===1?'Thema':'Themen'}`:'Keine Themen';
+  choice.append(el('strong',months[index],'annual-month-name'),el('strong',shortMonths[index],'annual-month-short'),el('span',count?countText:'–'));
+  choice.setAttribute('aria-label',`${months[index]} · ${countText}`);
+  choice.setAttribute('aria-pressed','false');
+  choice.addEventListener('click',()=>{selectedMonth=selectedMonth===index?null:index;show();});
+  monthButtons.set(index,choice);monthGrid.append(choice);
+ }
+ const filters=el('div',null,'annual-filters'),label=el('label','Nach Thema filtern');select.id='annual-area';label.htmlFor=select.id;
+ filters.append(label,select);
+ const countLabel=el('p',null,'subtle');countLabel.setAttribute('role','status');
+ filters.append(countLabel);intro.append(calendar,filters);
+ const results=el('div',undefined,'annual-results');intro.classList.add('annual-head');main.append(intro,results);
+ function reference(href,title,subtitle,icon,offsite=false){
+  const tile=offsite?external('',href):link('',href);
+  tile.classList.add('annual-reference');
+  const mark=el('span',null,'annual-reference-icon');mark.append(roleIcon(icon));
+  const copy=el('span',null,'annual-reference-copy');copy.append(el('strong',title),el('small',subtitle));
+  const arrow=el('span',offsite?'↗':'›','annual-reference-arrow');arrow.setAttribute('aria-hidden','true');
+  tile.append(mark,copy,arrow);return tile;
+ }
  function show(){
+  for(const [index,choice] of monthButtons)choice.setAttribute('aria-pressed',String(selectedMonth===index));
+  reset.disabled=selectedMonth===null;
   results.replaceChildren();
-  for(const r of records.filter(r=>!select.selectedIndex||select.value===r.area)){
-   const box=card(),detail=el('details'),course=catalog.catalog.find(c=>c.no===r.course);
-   box.append(el('p',r.area+' · '+r.date,'section-number'),el('h2',r.title),el('p',r.status,'badge'));
-   detail.append(el('summary','Details und Quelle'),el('p',r.body),external(r.source,r.url));
-   if(course)detail.append(el('p',allowed(course)?'Passend weiterlernen':'Kurszugang erforderlich'),allowed(course)?link(course.title,'#course/'+course.id,'button secondary'):link('Kurs '+r.course+' freischalten','#shop','button secondary'));
-   box.append(detail);results.append(box);
+  const matched=records.filter(r=>(!select.selectedIndex||select.value===r.area)&&(selectedMonth===null||selectedMonth===(r.month??0)));
+  countLabel.textContent=`${matched.length} ${matched.length===1?'Thema':'Themen'}`;
+  if(!matched.length)results.append(el('p','Für diese Auswahl gibt es keine Einträge.','notice'));
+  for(const index of chronological){
+   const group=matched.filter(r=>(r.month??0)===index);if(!group.length)continue;
+   const section=el('section',null,'annual-month-section'),cards=el('div',null,'annual-list');
+   section.append(el('h2',months[index]),cards);results.append(section);
+   for(const r of group){
+    const box=card(),detail=el('details'),course=catalog.catalog.find(c=>c.no===r.course);
+    box.dataset.annualKind=r.kind;
+    box.append(el('p',r.date+' · '+r.area,'section-number'),el('h3',r.title),el('p',r.status,'badge annual-status'));
+    const background=el('div',null,'annual-background');background.append(el('h4','Worum geht es?'),el('p',r.context));box.append(background);
+    const takeaway=el('div',null,'annual-summary'),takeawayLabel=el('h4');takeawayLabel.append(roleIcon('takeaway'),document.createTextNode('Das Wichtigste'));
+    takeaway.append(takeawayLabel,el('p',r.summary));box.append(takeaway);
+    for (const episode of r.relatedPodcasts??[])box.append(reference('#podcast/'+encodeURIComponent(episode.id),episode.title,'Thematisch passende Podcastfolge','focus'));
+    const disclosure=el('summary','Details und Quellen','annual-details-toggle');detail.append(disclosure);
+    const expanded=el('div',null,'annual-detail-content');expanded.append(el('h4','Was das konkret bedeutet'));
+    for(const paragraph of r.body.split('\n\n'))expanded.append(el('p',paragraph));
+    const sources=el('ul',null,'annual-sources');
+    for(const source of [{title:r.source,url:r.url},...(r.sources??[])]){
+     const url=safeURL(source.url);if(!url)continue;
+     const item=el('li');item.append(reference(url,source.title,new URL(url).hostname,'facts',true));sources.append(item);
+    }
+    expanded.append(el('h4','Originalquellen'),sources);
+    if(course){
+     const internal=el('div',null,'annual-related');
+     if(allowed(course)){
+      internal.append(reference('#course/'+course.id,course.title,`Kurs ${r.course}`,'source'));
+      if(r.material)internal.append(reference('#material/'+encodeURIComponent('atlas:'+r.material),r.materialTitle,'Vertiefung','source'));
+      const judgment=catalog.landmarkCases.find(j=>j.id===r.judgment);
+      if(judgment)internal.append(reference('#cases/'+encodeURIComponent(judgment.id),judgment.docket,'Entscheidung in der Urteilssammlung','reasoning'));
+     }else internal.append(reference('#shop',`Kurs ${r.course} freischalten`,course.title,'source'));
+     expanded.append(el('h4','In Recht Medizinisch weiterlesen'),internal);
+    }
+    detail.append(expanded);box.append(detail);cards.append(box);
+   }
   }
  }
+ reset.addEventListener('click',()=>{selectedMonth=null;show();monthButtons.values().next().value?.focus();});
  select.addEventListener('change',show);show();
 }
 function homePodcast(){
@@ -306,7 +376,7 @@ async function route(){
  }
 }
 try{
- catalog=await fetch('./catalog.json?v=20261230-recap').then(r=>{if(!r.ok)throw Error();return r.json();});
+ catalog=await fetch('./catalog.json?v=20261230-jahresueberblick-4').then(r=>{if(!r.ok)throw Error();return r.json();});
  await route();window.addEventListener('hashchange',()=>{resetScrollOnRoute=true;route();});
  try{
   auth=await import('./auth.js?v=20261129-parcours-certificate-name');

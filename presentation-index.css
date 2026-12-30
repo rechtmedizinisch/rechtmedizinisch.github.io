@@ -32,6 +32,8 @@
 .learning-update-dialog h2{font-size:clamp(24px,4vw,30px);line-height:1.2;margin:0 0 6px;color:inherit}
 .learning-update-dialog .learning-update-intro{margin:0;color:#d0e8ec;font-size:16px;line-height:1.45}
 .learning-update-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 24px;scrollbar-gutter:stable}
+.learning-update-scroll>.learning-update-heading{background:transparent;color:inherit;padding:12px 0}
+.learning-update-scroll>.learning-update-heading .learning-update-intro{color:inherit;opacity:.83}
 .learning-update-dialog ul{list-style:none;padding:0;margin:0}
 .learning-update-dialog li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid #dfebed;overflow-wrap:anywhere}
 .learning-update-dialog li:last-child{border-bottom:0}

@@ -1,46 +1,26 @@
 // One semantic feature owns its title, explanation and icon; no parallel position lists.
 export const learningUpdate = Object.freeze({
- "id": "2026.12.30-jahresblick",
+ "id": "2027-jahresueberblick-neujahr",
  "title": "Neu für Sie",
- "subtitle": "Änderungs-Display 2027 und Rückblick 2026",
+ "subtitle": "Medizinrecht im Jahresüberblick",
+ "greeting": "Wir wünschen Euch ein erfolgreiches, gesundes und glückliches Jahr 2027!",
  "footer": "Ihr Lernstand und Ihre Freischaltungen bleiben erhalten.",
  "features": Object.freeze([
-  {
-    "id": "parcours",
-    "icon": "casework",
-    "title": "Parcours für Recht und Ethik",
-    "detail": "Etappen und Stand öffnen sich im Vordergrund. Pflichtnormen sind einzeln verlinkt. Nach 41 Aufgaben können Sie direkt ein PDF-Zertifikat speichern. Einstieg über das MTR-Special, Grundlagen unter Gesundheitsberufe."
-  },
-  {
-    "id": "casefile",
-    "icon": "casefile",
-    "title": "Strafakte in Hoch- und Querformat",
-    "detail": "Gleichmäßig angeordnete Bereiche machen Aktenlage, Ermittlungen und Verlauf leichter erreichbar."
-  },
-  {
-    "id": "episode",
-    "icon": "podcast",
-    "title": "Folge 9 · 2026 – Was ein Jahr",
-    "detail": "Auf der Startseite finden Sie die Folge und den freien Jahresüberblick mit Fristen, Gerichtsentscheidungen und Quellen."
-  },
-  {
-    "id": "access",
-    "icon": "sync",
-    "title": "Zugang bei kurzen Netzproblemen",
-    "detail": "Die Apps behalten einen kürzlich bestätigten Zugang bei einem vorübergehenden Verbindungsfehler zunächst bei."
-  }
-].map(feature=>Object.freeze(feature)))
+ {
+  "id": "episode",
+  "icon": "podcast",
+  "title": "Folge 9 · 2026 – Was für ein Jahr",
+  "detail": "Unser Jahresrückblick zum Hören. Themen aus früheren Folgen sind direkt mit den passenden Kalenderkarten verknüpft."
+ },
+ {
+  "id": "calendar",
+  "icon": "search",
+  "title": "Rückblick 2026 und Ausblick 2027",
+  "detail": "Der Kalender zeigt die Zahl der Themen pro Monat. Urteile, Rechtsänderungen, fachliche Empfehlungen und Vorhaben sind farblich gekennzeichnet."
+ }
+].map(Object.freeze))
 });
-export const webLearningUpdate=Object.freeze({
- id:'2026.12.30-web-jahresblick',
- title:'Neu auf der Lernplattform',
- subtitle:'Medizinrecht zum Jahreswechsel',
- footer:'Ihr Lernstand und Ihre Freischaltungen bleiben erhalten.',
- features:Object.freeze([
-  {id:'reading',icon:'search',title:'Änderungs-Display 2027',detail:'Wählen Sie auf der Startseite ein Jahr und filtern Sie nach Thema. Details und Originalquellen sind frei zugänglich. Für die verknüpften Kurse gelten Ihre bisherigen Freischaltungen.'},
-  {id:'episode',icon:'podcast',title:'Folge 9 · 2026 – Was ein Jahr',detail:'Philipp blickt auf 2026 zurück und erklärt, was 2027 für Klinik und Praxis ansteht.'}
- ].map(Object.freeze))
-});
+export const webLearningUpdate=Object.freeze({...learningUpdate,title:"Neu auf der Lernplattform"});
 export function updateAcknowledgements(storage,revision=learningUpdate.id){
  const seen=new Set(),key=owner=>'rm.learningUpdate.seen.v1:'+owner;
  return {
@@ -76,15 +56,21 @@ export function createLearningUpdateNotice({document:doc=globalThis.document,sto
    const logo=el('img');logo.src='assets/header-brand-mark.png';logo.alt='';logo.width=48;logo.height=48;
    const title=el('h2',model.title);title.id='learning-update-title';title.tabIndex=-1;title.setAttribute('autofocus','');
    const intro=el('p',model.subtitle,'learning-update-intro');intro.id='learning-update-intro';titles.append(title,intro);header.append(logo,titles);
-   const scroll=el('div',null,'learning-update-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','Verbesserungen in dieser Version');
+   const scroll=el('div',null,'learning-update-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','Neujahrsgruß und Neuerungen');
    const list=el('ul');for(const item of model.features){
     const row=el('li');row.setAttribute('data-feature',item.id);
     const icon=el('span',null,'learning-update-icon');icon.append(updateIcon(doc,item.icon));
     const copy=el('div');copy.append(el('h3',item.title),el('p',item.detail));row.append(icon,copy);list.append(row);
    }
-   const note=el('p',model.footer,'learning-update-preserved');scroll.append(list,note);
+   if(model.greeting){
+    const greeting=el('div',null,'new-year-greeting'),sky=el('div',null,'new-year-fireworks');
+    sky.setAttribute('aria-hidden','true');
+    for(let i=0;i<7;i++)sky.append(el('span',null,'new-year-firework'));
+    greeting.append(sky,el('h2','Happy New Year 2027','new-year-title'),el('p',model.greeting));scroll.append(greeting);
+   }
+   const note=el('p',model.footer,'learning-update-preserved');scroll.append(header,list,note);
    const actions=el('div',null,'learning-update-actions'),button=el('button','Weiterlernen');button.type='button';actions.append(button);
-   panel.append(header,scroll,actions);dialog.append(panel);doc.body.append(dialog);
+   panel.append(scroll,actions);dialog.append(panel);doc.body.append(dialog);
    let closed=false;
    const finish=acknowledge=>{
     if(closed)return;closed=true;

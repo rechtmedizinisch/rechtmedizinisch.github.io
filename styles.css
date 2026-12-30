@@ -498,5 +498,73 @@ html:has(iframe[data-parcours-player]) { overscroll-behavior-x: none; }
 .annual-head .button{margin:.25rem .25rem .5rem 0}
 .annual-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start;gap:1rem;margin-block:1rem}
 .annual-list .card{min-width:0;margin:0}
-.annual-list summary{cursor:pointer;font-weight:700;padding:.85rem 0;text-decoration:underline;text-underline-offset:.2em}
+.annual-list .card[data-annual-kind]{border-block-start:3px solid var(--annual-accent);}
+[data-annual-kind="decision"]{--annual-accent:#654586;--annual-tint:#f3ecfa}
+[data-annual-kind="law"]{--annual-accent:#1f6963;--annual-tint:#e5f4ed}
+[data-annual-kind="guidance"]{--annual-accent:#295582;--annual-tint:#eaf2fe}
+[data-annual-kind="proposal"]{--annual-accent:#805018;--annual-tint:#fff2db}
+[data-annual-kind="practice"]{--annual-accent:#3f626b;--annual-tint:#eef5f7}
+.annual-list .annual-status{color:var(--annual-accent);background:var(--annual-tint)}
+.annual-head>.annual-reference{margin-block:0 .9rem}
+.annual-list .annual-reference+.annual-reference{margin-block-start:.45rem}
 .annual-list details{overflow-wrap:anywhere}
+.annual-years,.annual-toolbar,.annual-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem .85rem}
+.annual-calendar{margin-block:1.1rem;padding:1rem;border:1px solid #c9dfe0;border-radius:1rem;background:#edf6f6}
+.annual-toolbar{justify-content:space-between;margin-bottom:.6rem}
+.annual-toolbar h2,.annual-month-section>h2{margin:.25rem 0}
+.annual-toolbar button:disabled{opacity:.52;cursor:default}
+.annual-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem}
+@media(max-width:850px){.annual-months{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:350px){.annual-months{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.annual-month{display:grid;gap:.2rem;align-content:center;min-height:3.35rem;margin:0;padding:.45rem;background:white;color:#12364b;border:1px solid #b6d2d3;text-align:center;border-radius:.65rem;overflow-wrap:anywhere;font:inherit;line-height:1.2}
+.annual-month span{font-size:.77em}
+.annual-month-short{display:none}
+.annual-month-unscheduled{grid-column:1 / -1}
+@media(min-width:351px) and (max-width:500px){.annual-month-name{display:none}.annual-month-short{display:block}}
+.annual-month[aria-pressed=true]{background:#d7eeed;border-color:#206a72;box-shadow:inset 0 0 0 1px #206a72}
+.annual-month:disabled{color:#576c75;cursor:default;background:#f4f8f8}
+.annual-filters{margin:.7rem 0 0}
+.annual-filters label{font-weight:700}
+.annual-filters [role=status]{margin-block:.35rem}
+.annual-month-section{margin-block:1.5rem}
+.annual-month-section>h2{padding:.35rem 0 .4rem;border-bottom:1px solid #b6d2d3}
+.annual-list .card h3{margin-block:.35rem .55rem}
+.annual-list h4{margin:0 0 .35rem;font-size:.95rem;color:#15384b}
+.annual-background,.annual-summary,.annual-list details{margin-block:1rem}
+.annual-background p,.annual-summary p{margin:0;line-height:1.55}
+.annual-summary{padding:.8rem 1rem;border-radius:.75rem;background:#edf6f6;border-inline-start:3px solid #37868a}
+.annual-summary h4{display:flex;align-items:center;gap:.5rem}
+.annual-summary svg,.annual-reference svg{width:1.12rem;height:1.12rem;flex:none}
+.annual-details-toggle{cursor:pointer;padding:.7rem .8rem;min-height:44px;background:#e2f1f0;color:#15545a;border-radius:.65rem;font-weight:700}
+.annual-detail-content{margin-block-start:1rem}
+.annual-detail-content>h4:not(:first-child){margin-block-start:1.25rem}
+.annual-sources,.annual-related{display:grid;gap:.45rem;margin:0;padding:0;list-style:none}
+.annual-reference{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.7rem;align-items:center;min-height:52px;padding:.6rem .7rem;border:1px solid #c9dfe0;border-radius:.65rem;background:#f7fbfb;color:#12364b;text-decoration:none}
+.annual-reference:hover{background:#e2f1f0;border-color:#84b1b2}
+.annual-reference:focus-visible,.annual-details-toggle:focus-visible{outline:2px solid #12666c;outline-offset:3px}
+.annual-reference-icon{display:grid;place-items:center;aspect-ratio:1;border-radius:.45rem;background:#deeeed;color:#21686d}
+.annual-reference-copy{display:grid;gap:.15rem;overflow-wrap:anywhere}
+.annual-reference-copy small{color:#4d6672}
+.annual-reference-arrow{color:#21686d;font-weight:700}
+.new-year-greeting{position:relative;isolation:isolate;overflow:hidden;margin:1rem 0;padding:4.7rem 1rem .9rem;border-radius:1rem;background:radial-gradient(ellipse at 50% 125%,#354d69,#112336 63%,#0b172b);color:white;text-align:center}
+.new-year-fireworks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.new-year-firework{--delay:0s;--reach:1.04;position:absolute;top:31%;left:18%;color:#ffe49d}
+.new-year-firework:nth-child(2){left:79%;top:23%;color:#91f0dc;--delay:.3s;--reach:1.26}
+.new-year-firework:nth-child(3){left:43%;top:15%;color:#ffc7d9;--delay:.74s}
+.new-year-firework:nth-child(4){left:93%;top:37%;color:#cfbaf8;--delay:1.05s;--reach:.7}
+.new-year-firework:nth-child(5){left:8%;top:51%;color:#a1e2ff;--delay:1.25s;--reach:.66}
+.new-year-firework:nth-child(6){left:66%;top:42%;color:#ffd37d;--delay:1.65s;--reach:1.23}
+.new-year-firework:nth-child(7){left:32%;top:35%;color:#ffa8c5;--delay:1.9s;--reach:1.15}
+.new-year-firework::before,.new-year-firework::after{content:'';position:absolute;top:0;left:0;border-radius:50%;background:currentColor;animation-delay:var(--delay);animation-fill-mode:both}
+.new-year-firework::before{width:2px;height:13px;box-shadow:0 4px 10px currentColor;animation-name:new-year-rocket;animation-duration:.78s;animation-timing-function:cubic-bezier(.15,.55,.42,1)}
+.new-year-firework::after{width:2px;height:2px;box-shadow:0 -2.35rem 1px,0 2.35rem 1px,2.35rem 0 1px,-2.35rem 0 1px,1.18rem 2.04rem 1px,1.18rem -2.04rem 1px,-1.18rem 2.04rem 1px,-1.18rem -2.04rem 1px,2.04rem 1.18rem 1px,-2.04rem 1.18rem 1px,2.04rem -1.18rem 1px,-2.04rem -1.18rem 1px,.62rem .9rem,.62rem -.9rem,-.62rem .9rem,-.62rem -.9rem,1.1rem 0,-1.1rem 0;animation-name:new-year-burst;animation-duration:2.4s;animation-timing-function:ease-out}
+.new-year-greeting .new-year-title{position:relative;margin:0;color:#ffdfa0;font-size:clamp(1.45rem,5vw,2.35rem);font-weight:850;line-height:1.12;text-wrap:balance;text-shadow:0 0 14px #f4bb6655,0 2px 6px #101e30;animation:new-year-title .85s 1.32s ease-out both}
+.new-year-greeting p{position:relative;max-width:37ch;margin:.55rem auto 0;color:#fff;font-size:.92em;line-height:1.45;text-wrap:balance}
+@keyframes new-year-rocket{0%{transform:translateY(88px);opacity:0}12%{opacity:.68}82%{transform:translateY(0);opacity:.7}100%{transform:translateY(0);opacity:0}}
+@keyframes new-year-burst{0%,24%{transform:scale(.06);opacity:0}42%{transform:scale(var(--reach));opacity:.85}70%{opacity:.33}100%{transform:translateY(10px) scale(var(--reach));opacity:.16}}
+@keyframes new-year-title{from{transform:translateY(6px) scale(.93);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .new-year-firework::before{display:none}
+ .new-year-firework::after{animation:none;transform:scale(calc(var(--reach) * .75));opacity:.36}
+ .new-year-greeting .new-year-title{animation:none}
+}
