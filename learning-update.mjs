@@ -1,8 +1,8 @@
 // One semantic feature owns its title, explanation and icon; no parallel position lists.
 export const learningUpdate = Object.freeze({
- "id": "2026.11.26-parcours-certificate",
+ "id": "2026.12.30-jahresblick",
  "title": "Neu für Sie",
- "subtitle": "Mehr verstehen. Einfacher weiterlernen.",
+ "subtitle": "Änderungs-Display 2027 und Rückblick 2026",
  "footer": "Ihr Lernstand und Ihre Freischaltungen bleiben erhalten.",
  "features": Object.freeze([
   {
@@ -20,8 +20,8 @@ export const learningUpdate = Object.freeze({
   {
     "id": "episode",
     "icon": "podcast",
-    "title": "Folge 8 auf der Lernen-Startseite",
-    "detail": "Suizidassistenz: Wann ist ein Sterbewunsch frei? Direkt zu den Höranbietern."
+    "title": "Folge 9 · 2026 – Was ein Jahr",
+    "detail": "Auf der Startseite finden Sie die Folge und den freien Jahresüberblick mit Fristen, Gerichtsentscheidungen und Quellen."
   },
   {
     "id": "access",
@@ -32,15 +32,13 @@ export const learningUpdate = Object.freeze({
 ].map(feature=>Object.freeze(feature)))
 });
 export const webLearningUpdate=Object.freeze({
- id:'2026.11.26-web-strafakte-und-parcours',
+ id:'2026.12.30-web-jahresblick',
  title:'Neu auf der Lernplattform',
- subtitle:'Strafakte, Parcours und Lernansicht im Überblick.',
+ subtitle:'Medizinrecht zum Jahreswechsel',
  footer:'Ihr Lernstand und Ihre Freischaltungen bleiben erhalten.',
  features:Object.freeze([
-  {id:'casefile',icon:'casefile',title:'Interaktive Strafakte',detail:'Strafanzeigen im Dokumentenlayout mit Eingangsstempel. Rückläufe sind direkt in der Aktennavigation erreichbar. In der Gerichtsperspektive prüfen Sie Unterlagen, Beweise und die nächsten Verfahrensschritte.'},
-  {id:'parcours',icon:'radiology',title:'Parcours für Recht und Ethik',detail:'Grundlagen für alle Gesundheitsberufe und Vertiefungen für MTR. Mit Premium erhalten Sie nach 41 Aufgaben Ihr kontogebundenes PDF-Zertifikat.'},
-  {id:'reading',icon:'search',title:'Vollbild und Üben',detail:'Ein Klick auf die ganze Übungskarte genügt. Mit Vollbild nutzen Sie mehr Platz zum Lesen und Üben. Über Navigation oder Escape gelangen Sie jederzeit zurück.'},
-  {id:'episode',icon:'podcast',title:'Folge 8 · Suizidassistenz',detail:'Direkt von der Lernen-Startseite zu den Höranbietern und zur fachlichen Vertiefung.'}
+  {id:'reading',icon:'search',title:'Änderungs-Display 2027',detail:'Wählen Sie auf der Startseite ein Jahr und filtern Sie nach Thema. Details und Originalquellen sind frei zugänglich. Für die verknüpften Kurse gelten Ihre bisherigen Freischaltungen.'},
+  {id:'episode',icon:'podcast',title:'Folge 9 · 2026 – Was ein Jahr',detail:'Philipp blickt auf 2026 zurück und erklärt, was 2027 für Klinik und Praxis ansteht.'}
  ].map(Object.freeze))
 });
 export function updateAcknowledgements(storage,revision=learningUpdate.id){

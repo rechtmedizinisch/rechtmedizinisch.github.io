@@ -1,4 +1,4 @@
-import {loadPodcastEpisodes,renderPodcastListening} from './podcast-listening.mjs?v=20261125-podcast-mtr';
+import {loadPodcastEpisodes,renderPodcastListening} from './podcast-listening.mjs?v=20261230-recap';
 import {loadLibraryEntries} from './library.js?v=20261126-parcours-quellen';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const link=(text,href,cls)=>{const a=el('a',text,cls);a.href=href;if(href.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer';}return a;};
@@ -35,7 +35,8 @@ export async function renderPodcast(main,isCurrent,selectedId){
       if(episode.note)card.append(el('p',episode.note,'subtle'));
       renderPodcastListening(card,{episodeID:episode.id});
       const related=el('div',null,'podcast-related');related.append(el('h3','Passend weiterlernen'));
-      for(const number of episode.courses)related.append(link(`🎓 Kurs ${String(number).padStart(2,'0')} öffnen`,`#course/tag-${String(number).padStart(2,'0')}`));
+      if(episode.id==='recap-2026')related.append(link('Änderungs-Display 2027 und Rückblick','#jahresblick/2027'));
+      else for(const number of episode.courses)related.append(link(`🎓 Kurs ${String(number).padStart(2,'0')} öffnen`,`#course/tag-${String(number).padStart(2,'0')}`));
       related.hidden=related.children.length===1;
       if(materialTitles)appendMaterials(related,episode);
       relatedByEpisode.set(episode,related);

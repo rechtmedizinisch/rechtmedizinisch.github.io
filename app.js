@@ -1,8 +1,8 @@
-import {roleIcon} from './reading-style.mjs?v=20261126-web-release';
-import {loadPodcastEpisodes,renderPodcastListening} from './podcast-listening.mjs?v=20261125-podcast-mtr';
+import {roleIcon} from './reading-style.mjs?v=20261230-recap';
+import {podcastListening,loadPodcastEpisodes,renderPodcastListening} from './podcast-listening.mjs?v=20261230-recap';
 import {sessionCoordinator,grantDetails} from './session-coordinator.mjs?v=20261111-guided-learning';
 import {notify,sessionFeedback} from './feedback.mjs?v=20261111-guided-learning';
-import {createLearningUpdateNotice,webLearningUpdate} from './learning-update.mjs?v=20261126-web-release';
+import {createLearningUpdateNotice,webLearningUpdate} from './learning-update.mjs?v=20261230-recap';
 import {codePanel} from './code-panel.mjs?v=20261111-guided-learning';
 import {renderCancellation} from './cancellation.js?v=20261111-guided-learning';
 import {billingPanel} from './billing.js?v=20261111-guided-learning';
@@ -13,8 +13,8 @@ import {homeLearning} from './home-learning.mjs?v=20261126-parcours-quellen';
 import {progressActions} from './progress-actions.mjs?v=20261111-guided-learning';
 import {progressSync} from './progress-sync.mjs?v=20261111-guided-learning';
 import {syncPanel} from './progress-sync-ui.mjs?v=20261111-guided-learning';
-import {renderSearch} from './search.js?v=20261209-direkte-urteile';
-import {renderPodcast} from './podcast.js?v=20261126-parcours-quellen';
+import {renderSearch} from './search.js?v=20261230-recap';
+import {renderPodcast} from './podcast.js?v=20261230-recap';
 import {renderProgress,progressBadge,catalogOverall} from './progress-overview.mjs?v=20261129-parcours-certificate-speed';
 import {renderCourseLearning} from './course-learning.js?v=20261111-guided-learning';
 import {progressStore} from './progress-store.mjs?v=20261111-guided-learning';
@@ -26,9 +26,9 @@ import {renderLegal} from './legal.js?v=20261125-brevo';
 import {renderPractice,renderPracticeOverview} from './practice.js?v=20261129-parcours-certificate-speed';
 import {renderMTR,closeMTR} from './mtr.js?v=20261129-parcours-certificate-speed';
 import {renderCasework} from './casework.js?v=20261209-direkte-urteile';
-import {renderCasefile,closeActiveCasefile} from './casefile.js?v=20261126-web-release';
+import {renderCasefile,closeActiveCasefile} from './casefile.js?v=20261230-recap';
 import {accountTools} from './account-tools.js?v=20261111-guided-learning';
-import {renderLibrary,courseMaterials,loadLibraryEntries} from './library.js?v=20261209-rechtsfolgen-gerichtswege';
+import {renderLibrary,courseMaterials,loadLibraryEntries} from './library.js?v=20261230-recap';
 import {readingViewState} from './reading-view-state.mjs?v=20261111-guided-learning';
 import {config} from './config.js?v=20261111-guided-learning';
 import {installContextHelp} from './context-help.mjs?v=20261126-parcours-dialog-fit';
@@ -177,7 +177,33 @@ function allowed(c){return c.free||hasAccess(`course:${String(c.no).padStart(2,'
 function badge(c){return el('span',c.free?'Kostenlos':allowed(c)?'✓ Freigeschaltet':'🔒 Premium',`badge ${allowed(c)?'':'lock'}`);}
 const courseSymbols=['🧭','⏱','⚖','📋','🔎','🤝','🏛','⚖','🩺','🛡','💊','🔗','⚖','🗂','🏛'];
 function courseCard(c){const n=card();n.classList.add('course-preview');if(c.free)n.classList.add('course-free');const top=el('div',undefined,'course-card-top'),symbol=el('span',courseSymbols[c.no-1]??'📚','course-symbol');symbol.setAttribute('aria-hidden','true');top.append(symbol,badge(c));n.append(top,el('p',`KURS ${String(c.no).padStart(2,'0')}`,'section-number'),el('h3',c.title),el('p',c.subtitle),progressBadge(c,learningStore(),catalog.courses.find(x=>x.id===c.id)),link('Kurs ansehen →',`#course/${c.id}`,'button secondary'));return n;}
-function home(){const hero=el('section',undefined,'hero'),copy=el('div',undefined,'hero-copy');copy.append(el('p','Medizinrecht verstehen. Sicherer handeln.','eyebrow'));const h=el('h1','Recht haben.');h.append(el('br'),el('span','Recht bekommen.'));copy.append(h,el('p','15 fallbasierte Kurse, Urteile und Normen. Für Medizin, Recht und alle Gesundheitsberufe.'),link('Kostenlos mit Kurs 1 starten →','#course/tag-01','button'));const image=el('img');image.src='assets/login-klinik-gericht-v1.webp';image.alt='Ärztin zwischen Behandlungszimmer und Gerichtssaal';hero.append(copy,image);main.append(hero,el('p','⚠ Lehr- und Lernangebot. Keine individuelle Rechts- oder medizinische Beratung.','notice disclaimer'));const intro=card('Ihr Einstieg ist kostenlos');intro.append(el('p','Kurse 1 und 2, Urteile und Normen sind ohne Anmeldung zugänglich. Weitere Inhalte öffnen Sie mit Premium, einem passenden Einzelkauf oder einem gültigen Freischaltcode.'),link('🎁 Kostenlos entdecken →','#free','button secondary'));main.append(intro);homeLearning(main,catalog,learningStore());homePodcast();}
+function home(){const hero=el('section',undefined,'hero'),copy=el('div',undefined,'hero-copy');copy.append(el('p','Medizinrecht verstehen. Sicherer handeln.','eyebrow'));const h=el('h1','Recht haben.');h.append(el('br'),el('span','Recht bekommen.'));copy.append(h,el('p','15 fallbasierte Kurse, Urteile und Normen. Für Medizin, Recht und alle Gesundheitsberufe.'),link('Kostenlos mit Kurs 1 starten →','#course/tag-01','button'));const image=el('img');image.src='assets/login-klinik-gericht-v1.webp';image.alt='Ärztin zwischen Behandlungszimmer und Gerichtssaal';hero.append(copy,image);main.append(hero,el('p','⚠ Lehr- und Lernangebot. Keine individuelle Rechts- oder medizinische Beratung.','notice disclaimer'));const intro=card('Ihr Einstieg ist kostenlos');intro.append(el('p','Kurse 1 und 2, Urteile und Normen sind ohne Anmeldung zugänglich. Weitere Inhalte öffnen Sie mit Premium, einem passenden Einzelkauf oder einem gültigen Freischaltcode.'),link('🎁 Kostenlos entdecken →','#free','button secondary'));const update=card('Änderungs-Display 2027');
+ update.append(el('p','Januar · Neue Honorare und digitaler Medikationsplan. Juni · Standortplanung für Notfallzentren. Dezember · Zeitvorgaben für die 116117.'),
+ link('Änderungen im Detail','#jahresblick/2027','button'),document.createTextNode(' '),link('Rückblick 2026','#jahresblick/2026','button secondary'));
+ main.append(update,intro);homeLearning(main,catalog,learningStore());homePodcast();}
+function annual(id){
+ const changes=podcastListening.changes, years=[...new Set(changes.map(r=>r.year))];
+ const year=years.includes(id)?id:years[0], records=changes.filter(r=>r.year===year);
+ const intro=card();
+ intro.append(link('← Startseite','#home','back'),el('p','MEDIZINRECHT IM JAHRESVERLAUF · STAND 30.12.2026','section-number'),el('h1','Änderungs-Display '+year));
+ for(const y of years)intro.append(link(y,'#jahresblick/'+y,y===year?'button':'button secondary'),document.createTextNode(' '));
+ intro.append(el('p','Überblick und Quellen sind frei zugänglich. Die Kurse erfordern eine Freischaltung.'),link('Folge 9 · 2026 – Was ein Jahr','#podcast/recap-2026'));
+ const select=el('select');select.setAttribute('aria-label','Rechtsgebiet');
+ for(const area of ['Alle Bereiche',...new Set(records.map(r=>r.area))])select.append(el('option',area));
+ intro.append(el('p','Nach Thema filtern'),select);
+ const results=el('div',undefined,'annual-list');intro.classList.add('annual-head');main.append(intro,results);
+ function show(){
+  results.replaceChildren();
+  for(const r of records.filter(r=>!select.selectedIndex||select.value===r.area)){
+   const box=card(),detail=el('details'),course=catalog.catalog.find(c=>c.no===r.course);
+   box.append(el('p',r.area+' · '+r.date,'section-number'),el('h2',r.title),el('p',r.status,'badge'));
+   detail.append(el('summary','Details und Quelle'),el('p',r.body),external(r.source,r.url));
+   if(course)detail.append(el('p',allowed(course)?'Passend weiterlernen':'Kurszugang erforderlich'),allowed(course)?link(course.title,'#course/'+course.id,'button secondary'):link('Kurs '+r.course+' freischalten','#shop','button secondary'));
+   box.append(detail);results.append(box);
+  }
+ }
+ select.addEventListener('change',show);show();
+}
 function homePodcast(){
  const section=card('Recht Medizinisch hören');
  section.append(link('Alle Folgen & passende Lerninhalte','#podcast'));
@@ -274,13 +300,13 @@ async function route(){
   placeReadingBar();
   return;
  }
- document.querySelectorAll('body > header, body > footer').forEach(el=>{el.inert=false;});main.querySelectorAll('[data-blob-url]').forEach(n=>URL.revokeObjectURL(n.dataset.blobUrl));main.removeAttribute('aria-busy');main.classList.remove('narrow','presentation-player','casework','casefile');main.replaceChildren();placeReadingBar();if(!authSettled&&['library','material','slides','practice','quiz','casework','casefile','mtr','progress','courses','course','search','shop'].includes(page)){main.append(status('Ihr Zugang und Lernstand werden geladen …'));return;}if(page==='library'||page==='material'||page==='slides')await renderLibrary(main,page==='material'&&id?decodeURIComponent(id):null,auth,grants,()=>version===routeVersion,page==='slides'?'slides':page==='library'?id:null,learningStore());else if(page==='practice'&&!id)renderPracticeOverview(main,grants,user,auth,()=>version===routeVersion);else if(page==='quiz'||page==='practice')await renderPractice(main,auth,grants,user,()=>version===routeVersion,learningStore(),id?decodeURIComponent(id):'');else if(page==='mtr')await renderMTR(main,auth,grants,user,()=>version===routeVersion);else if(page==='casework')await renderCasework(main,auth,grants,()=>version===routeVersion,learningStore(),id?decodeURIComponent(id):'');else if(page==='casefile')await renderCasefile(main,auth,grants,user,()=>version===routeVersion,learningStore(),id?decodeURIComponent(id):'');else if(page==='search')await renderSearch(main,catalog,auth,()=>version===routeVersion);else if(page==='podcast')await renderPodcast(main,()=>version===routeVersion,id?decodeURIComponent(id):null);else if(page==='progress'){renderProgress(main,catalog,learningStore(),!!user,user,auth,grants);main.append(progressActions(learningStore(),user?progressStore(null):null,!!user,route));if(syncService)main.querySelector('#certificate')?.after(syncPanel(syncInfo,syncService,route));if(id==='certificate')main.querySelector('#certificate')?.scrollIntoView({block:'start'});}else if(page==='offer')renderLearningOffer(main,catalog);else if(page==='free')await renderFreeContent(main,catalog,()=>version===routeVersion);else if(page==='courses')courses();else if(page==='course')await course(id,version);else if(['cases','norms'].includes(page))references(page,id);else if(page==='account')await account();else if(page==='shop')await shop();else if(page==='cancel')renderCancellation(main);else if(['privacy','terms'].includes(page))renderLegal(main,page);else home();
+ document.querySelectorAll('body > header, body > footer').forEach(el=>{el.inert=false;});main.querySelectorAll('[data-blob-url]').forEach(n=>URL.revokeObjectURL(n.dataset.blobUrl));main.removeAttribute('aria-busy');main.classList.remove('narrow','presentation-player','casework','casefile');main.replaceChildren();placeReadingBar();if(!authSettled&&['library','material','slides','practice','quiz','casework','casefile','mtr','progress','courses','course','search','shop'].includes(page)){main.append(status('Ihr Zugang und Lernstand werden geladen …'));return;}if(page==='library'||page==='material'||page==='slides')await renderLibrary(main,page==='material'&&id?decodeURIComponent(id):null,auth,grants,()=>version===routeVersion,page==='slides'?'slides':page==='library'?id:null,learningStore());else if(page==='practice'&&!id)renderPracticeOverview(main,grants,user,auth,()=>version===routeVersion);else if(page==='quiz'||page==='practice')await renderPractice(main,auth,grants,user,()=>version===routeVersion,learningStore(),id?decodeURIComponent(id):'');else if(page==='mtr')await renderMTR(main,auth,grants,user,()=>version===routeVersion);else if(page==='casework')await renderCasework(main,auth,grants,()=>version===routeVersion,learningStore(),id?decodeURIComponent(id):'');else if(page==='casefile')await renderCasefile(main,auth,grants,user,()=>version===routeVersion,learningStore(),id?decodeURIComponent(id):'');else if(page==='search')await renderSearch(main,catalog,auth,()=>version===routeVersion);else if(page==='jahresblick')annual(id);else if(page==='podcast')await renderPodcast(main,()=>version===routeVersion,id?decodeURIComponent(id):null);else if(page==='progress'){renderProgress(main,catalog,learningStore(),!!user,user,auth,grants);main.append(progressActions(learningStore(),user?progressStore(null):null,!!user,route));if(syncService)main.querySelector('#certificate')?.after(syncPanel(syncInfo,syncService,route));if(id==='certificate')main.querySelector('#certificate')?.scrollIntoView({block:'start'});}else if(page==='offer')renderLearningOffer(main,catalog);else if(page==='free')await renderFreeContent(main,catalog,()=>version===routeVersion);else if(page==='courses')courses();else if(page==='course')await course(id,version);else if(['cases','norms'].includes(page))references(page,id);else if(page==='account')await account();else if(page==='shop')await shop();else if(page==='cancel')renderCancellation(main);else if(['privacy','terms'].includes(page))renderLegal(main,page);else home();
  if(version===routeVersion&&main.dataset.readingId){
   readingViews.restore(main,main.dataset.readingVersion+':'+main.dataset.readingId,y=>requestAnimationFrame(()=>{if(version===routeVersion)window.scrollTo(0,y);}));
  }
 }
 try{
- catalog=await fetch('./catalog.json?v=20261209-direkte-urteile').then(r=>{if(!r.ok)throw Error();return r.json();});
+ catalog=await fetch('./catalog.json?v=20261230-recap').then(r=>{if(!r.ok)throw Error();return r.json();});
  await route();window.addEventListener('hashchange',()=>{resetScrollOnRoute=true;route();});
  try{
   auth=await import('./auth.js?v=20261129-parcours-certificate-name');
